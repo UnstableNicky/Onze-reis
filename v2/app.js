@@ -98,14 +98,19 @@ const terms=[
 const termBody=(filter='')=>terms.filter(t=>t.join(' ').toLowerCase().includes(filter.toLowerCase())).map(t=>card(t[0],`<p>${e(t[1])}</p><p><strong>Toepassen:</strong> ${e(t[2])}</p>${link('Bekijk gekoppelde les','#lesson/'+t[3],'ghost')}`)).join('')||'<p class="empty">Geen begrippen gevonden.</p>';
 function renderTheory(){main.innerHTML=header('Theorie','Begrippen die jullie direct in de praktijk kunnen gebruiken.')+`<div class="field"><label for="theory-search">Zoek een begrip</label><input type="search" id="theory-search" value="${e(theoryQuery)}" placeholder="Bijv. connectie, ritme, frame"></div><div id="theory-results" class="grid grid-2">${termBody(theoryQuery)}</div>`;}
 function candidates(style){return lessons.filter(l=>style==='all'||String(l.phase)===style);}
+function rehearsalDrill(l){
+ const options=l.practice.filter(x=>/oefen|dans|leid|loop|herhaal|wandel/i.test(x)&&!/bekijk|analyseer|observeer|bespreek/i.test(x));
+ const drill=options.find(x=>/samen|partner|volger|leider/i.test(x))||options[0]||l.practice[0];
+ return drill.replace(/^\d+\s*min:\s*/i,'');
+}
 function buildSession(duration,style){
  const pool=candidates(style).length?candidates(style):lessons, focus=pool.find(l=>get(l).status==='practicing')||pool.find(l=>get(l).status==='new')||pool[0];
  const review=pool.filter(l=>get(l).status==='mastered'&&l!==focus).sort((a,b)=>String(get(a).updatedAt).localeCompare(String(get(b).updatedAt)))[0];
  const warm=Math.max(2,Math.round(duration*.15)), recap=Math.max(2,Math.round(duration*.25)), free=Math.max(2,Math.round(duration*.25)), core=duration-warm-recap-free;
  return [
   {title:'Warming-up & connectie',minutes:warm,desc:'Wandel rustig, voel je gewicht en stem samen afstand, comfort en contact af.'},
-  {title:review?'Herhaal: '+review.title:'Herhaal de basis',minutes:recap,desc:review?review.practice[0]:'Oefen eenvoudige richtingen en stops in comfortabele houding.',code:review?.code},
-  {title:focus.title,minutes:core,desc:focus.practice[0],code:focus.code},
+  {title:review?'Herhaal: '+review.title:'Herhaal de basis',minutes:recap,desc:review?rehearsalDrill(review):'Oefen eenvoudige richtingen en stops in comfortabele houding.',code:review?.code},
+  {title:focus.title,minutes:core,desc:rehearsalDrill(focus),code:focus.code},
   {title:'Vrij dansen & terugblik',minutes:free,desc:'Dans rustig; bespreek één succes en één verbeterpunt. Gebruik alleen bewegingen die comfortabel zijn.'}
  ];
 }
