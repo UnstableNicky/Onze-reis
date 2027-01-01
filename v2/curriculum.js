@@ -21,10 +21,10 @@ lesson("0.1", "Stijlen herkennen", 20,
   "Kizomba ontstond in Angola en heeft onder meer nauwe banden met semba. Urban Kiz ontwikkelde zich later in Europa met een eigen bewegingsesthetiek. Douceur benadrukt vaak zachte, subtiele interpretatie binnen de bredere Urban Kiz-scene; benamingen verschillen per school. Konpa is een zelfstandige Haïtiaanse muziek- en danscultuur. Vergelijk ritme, lichaamsgebruik, ruimte en verbinding, niet alleen de figuren.",
   "Observeer per stijl hoe de richting en timing worden voorbereid. Probeer niet dezelfde aangeleerde combinatie in iedere stijl te stoppen.",
   "Let op je eigen groove, het gevoel van ruimte en hoe de uitnodiging tot beweging verschilt. Benoem wat comfortabel voelt, los van het etiket.",
-  ["5 min: bekijk de vier stijlen in voorbeelden; noteer per stijl twee zichtbare kenmerken.", "5 min: oefen solo een eenvoudige gewichtsverplaatsing met twee verschillende bewegingsintenties.", "7 min: dans samen twee korte passages met andere intenties, zonder moeilijke figuren.", "3 min: bespreek wat hetzelfde bleef en wat veranderde."],
+  ["5 min: lees de aanvullende bronnen en bekijk waar beschikbaar voorbeelden; noteer per stijl twee kenmerken.", "5 min: oefen solo een eenvoudige gewichtsverplaatsing met twee verschillende bewegingsintenties.", "7 min: dans samen twee korte passages met andere intenties, zonder moeilijke figuren.", "3 min: bespreek wat hetzelfde bleef en wat veranderde."],
   ["Jullie kunnen de vier stijlen in eigen woorden onderscheiden.", "Jullie noemen minstens twee waarneembare kenmerken per gekozen voorbeeld.", "Jullie verwarren Konpa niet met een Kizomba-variant."],
   "Alleen op de muziek afgaan. Kijk ook naar wat de dansers lichamelijk doen; stijlen kunnen overlappen.",
-  "Kiz.Dance — stijlgids", "https://kiz.dance/tpost/axy59zk651-kizomba-styles-know-the-difference", null,
+  "Kizomba Classes — Kizomba en Urban Kiz vergelijken", "https://kizombaclasses.thinkific.com/pages/about-kizomba", null,
   "Welke uitspraak is het nauwkeurigst?", ["Konpa is een subvorm van Urban Kiz.", "Stijlen verschillen alleen in tempo.", "Konpa heeft een zelfstandige Haïtiaanse traditie."], 2),
 
 lesson("0.2", "Urban Kiz begrijpen", 20,
@@ -323,4 +323,11 @@ lesson("5.6", "Phrasing & vrije technische dans", 30,
   "Muzikale accenten willen invullen met telkens een andere techniek. Kies soms een rustige basis of niets; gebruik alleen beheersbare keuzes.",
   "Laurent Yìshù — phrasing preview", "https://onlinekizombaschool.com/fr-formation-musicalite-par-laurent-yishu", null,
   "Wat is de bedoeling van frasering in vrij dansen?", ["Elke muzikale overgang met een zo moeilijk mogelijke figuur vullen.", "Altijd dezelfde technische reeks herhalen.", "Technische keuzes verbinden met hoorbare muziek en de actuele situatie."], 2)
+];
+
+// Les 0.1: drie inhoudelijk gecontroleerde, onafhankelijke bronnen (1 januari 2027).
+lessons[0].sources = [
+  {label:"Kizomba & Urban Kiz — Kizomba Classes",url:"https://kizombaclasses.thinkific.com/pages/about-kizomba",description:"Vergelijk houding, beweging en connectie."},
+  {label:"Douceur — Kizomba Düsseldorf",url:"https://kizombaduesseldorf.de/en/tanzstile/douceur/",description:"Zachtheid, kleine bewegingen en connectie."},
+  {label:"Konpa (Compas) — UNESCO",url:"https://www.unesco.org/en/intangible-cultural-heritage/committee-2025?ck_subscriber_id=3278536172",description:"Zoek op de pagina naar ‘The Compas of Haiti’ voor de culturele context en danskenmerken."}
 ];
