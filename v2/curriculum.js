@@ -601,3 +601,541 @@ for (const l of lessons) {
   l.sources = auditedSources[l.code];
   if (l.code === '2.2') l.sourceNote = 'Geen specifieke openbare Around the World-tutorial geverifieerd. De les oefent daarom rotatieprincipes zelfstandig, niet één voorgeschreven figuur.';
 }
+
+
+// Onafhankelijke coachoefeningen: 2 januari 2027.
+const coachData = {
+  "0.1": {
+    "why": "Stijl is een samenhang van ritmiek, bewegingskwaliteit, richting en partnercontact. Door steeds maar één kenmerk te veranderen, ontdekken jullie welk verschil jullie daadwerkelijk voelen.",
+    "leaderCue": "Nicky: dans eerst acht tellen met kleine, gelijkmatige transfers. Verander daarna alleen de bewegingsgrootte of de timing; houd je handcontact en afstand gelijk.",
+    "followerCue": "Linda: benoem na elk fragment onafhankelijk of je meer doorgaande groove, korte acties of pauzes voelde. Geef ook aan wat comfortabel bleef.",
+    "drill": "Kies twee bronvoorbeelden of beschrijvingen. Noteer elk afzonderlijk twee zichtbare kenmerken. Oefen daarna vier blokken van acht tellen met dezelfde eenvoudige transfer en wissel per blok één bewegingskenmerk.",
+    "issues": [
+      {
+        "symptom": "Jullie noemen alleen snel of langzaam als verschil.",
+        "cause": "Tempo wordt verward met een volledige dansstijl.",
+        "fix": "Vergelijk twee voorbeelden ook op richting, contact en doorgaand versus onderbroken bewegen."
+      },
+      {
+        "symptom": "De ene variant voelt meteen veel zwaarder.",
+        "cause": "De veranderde stijlkwaliteit wordt mogelijk uitgebeeld met extra armkracht.",
+        "fix": "Behoud dezelfde zachte verbinding en maak uitsluitend de transfer kleiner of langer."
+      }
+    ],
+    "progression": "Benoem per gekozen voorbeeld twee verschillende kenmerken en toon één verschil zelfstandig, zonder een aangeleerde figuur te gebruiken."
+  },
+  "0.2": {
+    "why": "Een richting, stop of gewichtswissel is een herbruikbare bouwsteen. Als Linda de keuze pas tijdens de beweging herkent, ontstaat echte improvisatie in plaats van gezamenlijk opzeggen van een patroon.",
+    "leaderCue": "Nicky: bepaal na elke voltooide transfer pas de volgende keuze. Bereid richting voor vanuit je eigen beweging; houd je handen rustig.",
+    "followerCue": "Linda: maak je huidige transfer rustig af en blijf beschikbaar. Zet pas een volgende stap zodra je die uitnodiging herkent; laat een onduidelijke uitnodiging onbeantwoord.",
+    "drill": "Spreek drie keuzemogelijkheden af: doorgaan, kleine richtingswissel of stop. Nicky kiest zes keer zonder volgorde aan te kondigen. Linda zegt na iedere stop welke actie zij herkende. Begin zonder muziek.",
+    "issues": [
+      {
+        "symptom": "Linda zet al een stap vóór Nicky een keuze maakt.",
+        "cause": "Een vertrouwd patroon is mogelijk voorspelbaar geworden.",
+        "fix": "Onderbreek de reeks op een willekeurig moment; hou twee tellen stil en wissel de keuzes."
+      },
+      {
+        "symptom": "Nicky stuurt een richtingswissel zichtbaar met de handen.",
+        "cause": "De richting is mogelijk te laat voorbereid of te groot.",
+        "fix": "Verklein de stap en herhaal met eerst een herkenbare voorbereiding vanuit je eigen beweging."
+      }
+    ],
+    "progression": "Vijf van zes keuzes zijn herkenbaar zonder aankondiging, extra armkracht of herstelstap. Voeg daarna een rustige muzikale puls toe."
+  },
+  "0.3": {
+    "why": "Beweging kan klein en zacht zijn zonder het kenmerkende ritme van een andere dans te imiteren. Als dezelfde transfer een andere intentie krijgt, onderscheiden jullie ritmisch karakter van specifieke pasjes.",
+    "leaderCue": "Nicky: bied in de eerste ronde compacte transfers aan met duidelijke rustmomenten. Houd in de tweede ronde een gelijkmatige puls aan en laat ruimte voor Linda's eigen groove.",
+    "followerCue": "Linda: bewaak in beide rondes je eigen steunvoet. Laat lichaamsbeweging klein en ontspannen ontstaan; maak haar niet groter omdat je denkt dat een stijl dat verlangt.",
+    "drill": "Oefen tweemaal acht transfers in compacte, rustige bewegingskwaliteit en daarna tweemaal acht transfers met een doorgaande puls. Vergelijk de uitvoering, niet alsof dit een volledige Douceur- of Konpa-basic is.",
+    "issues": [
+      {
+        "symptom": "De rustige variant wordt onduidelijk of valt stil.",
+        "cause": "Zachtheid wordt mogelijk verward met geen richting geven.",
+        "fix": "Maak elke kleine transfer volledig, geef daarna bewust ruimte voor een pauze."
+      },
+      {
+        "symptom": "De groove wordt een grote gedwongen heupbeweging.",
+        "cause": "De vorm krijgt voorrang boven puls en comfort.",
+        "fix": "Begin opnieuw met gelijkmatige gewichtsverplaatsing en voeg alleen een natuurlijke kleine beweging toe."
+      }
+    ],
+    "progression": "Jullie kunnen de twee oefenkwaliteiten aantoonbaar afwisselen en twee verschillen benoemen. Verdiep het echte Konpa-basispad vervolgens in fase 4."
+  },
+  "1.1": {
+    "why": "Een vrijgekomen voet maakt de volgende keuze mogelijk. Onduidelijke gewichtsverdeling veroorzaakt vaak een extra herstelstap of maakt een uitnodiging onnodig zwaar.",
+    "leaderCue": "Nicky: verplaats je eigen gewicht beheerst naar de nieuwe steun. Wacht tot jullie klaar zijn voor een vervolg; verplaats Linda niet met je handen.",
+    "followerCue": "Linda: probeer na een rustige stop de vrije voet een paar centimeter te bewegen zonder je romp eerst te verplaatsen. Gebruik je partner niet als steun.",
+    "drill": "Loop ieder solo acht kleine zij- of voor/achtertransfers. Pauzeer één tel na elke overdracht en beweeg de vrije voet licht. Herhaal samen acht keer met een onafhankelijke balanscontrole aan iedere stop.",
+    "issues": [
+      {
+        "symptom": "De vrije voet kan niet bewegen zonder eerst te schommelen.",
+        "cause": "De transfer is mogelijk nog niet af.",
+        "fix": "Verklein de stap, neem langer de tijd om gewicht naar de steunvoet te brengen en test opnieuw."
+      },
+      {
+        "symptom": "Het contact wordt zwaarder wanneer één voet vrij komt.",
+        "cause": "Een partner vindt mogelijk nog steun in het frame.",
+        "fix": "Oefen naast elkaar zonder contact; houd de stap kleiner totdat beiden zelf stabiel staan."
+      }
+    ],
+    "progression": "Acht opeenvolgende rustige transfers met een werkelijk vrije voet en zonder onverwachte herstelstap. Varieer daarna de richting of duur, één tegelijk."
+  },
+  "1.2": {
+    "why": "Een frame is een beweeglijke informatieverbinding. Als de druk te hoog is, verdringt die subtiele veranderingen; als beide partners geen eigen houding behouden, wordt de verbinding ook onbetrouwbaar.",
+    "leaderCue": "Nicky: laat je schouders rustig, zorg voor een comfortabele afstand en nodig de richting uit via je eigen beweging. Controleer of dat ook met licht contact begrijpelijk blijft.",
+    "followerCue": "Linda: sta op je eigen steun, houd je armen beweeglijk en geef direct aan als afstand of contactdruk oncomfortabel wordt. Volg een uitnodiging zonder tegen te duwen.",
+    "drill": "Spreek een comfortabele open verbinding af. Wandel samen zes korte transfers, pauzeer en geef ieder contactcomfort een score van 1–5. Herhaal met iets aangepaste afstand; vergelijk comfort én verstaanbaarheid.",
+    "issues": [
+      {
+        "symptom": "Schouders gaan omhoog bij elke richtingswissel.",
+        "cause": "Het frame wordt mogelijk verstijfd om duidelijkheid te krijgen.",
+        "fix": "Stop, maak contact lichter en oefen één kleine voor- of achterwaartse transfer opnieuw."
+      },
+      {
+        "symptom": "De verbinding verdwijnt wanneer de afstand verandert.",
+        "cause": "De overgang is mogelijk te groot of wordt niet afgestemd.",
+        "fix": "Maak de afstandsverandering kleiner, wacht op instemming en behoud eerst de vertrouwde houding."
+      }
+    ],
+    "progression": "Beiden beoordelen de verbinding minstens 4/5 op comfort én herkennen zes rustige richtingskeuzes zonder duwen of trekken."
+  },
+  "1.3": {
+    "why": "Een uitnodiging werkt wanneer richting, het begin en de voltooiing herkenbaar zijn. Het gaat om informatie en afstemming, niet om de kracht waarmee iemand een stap afdwingt.",
+    "leaderCue": "Nicky: kies per transfer één richting, start klein en verander pas opnieuw na Linda's respons. Bespreek liever een gemiste keuze dan harder te sturen.",
+    "followerCue": "Linda: reageer op de actuele uitnodiging met je eigen stap. Blijf bij een onduidelijk signaal staan en vertel daarna of richting of startmoment onduidelijk was.",
+    "drill": "Spreek voor, achter, zij en stop af als mogelijke keuzes. Nicky geeft zes willekeurige uitnodigingen. Na elke ronde noemt Linda eerst wat zij herkende; vergelijk dat vervolgens met de bedoelde keuze.",
+    "issues": [
+      {
+        "symptom": "Linda beweegt in een andere richting dan Nicky bedoelde.",
+        "cause": "Voorbereiding kan verschillen van de uiteindelijke richting.",
+        "fix": "Herhaal dezelfde keuze langzaam met een korte pauze vooraf; verander verder niets."
+      },
+      {
+        "symptom": "De eerste keuze lukt, maar de tweede leidt tot een extra stap.",
+        "cause": "De vorige transfer was mogelijk nog niet voltooid.",
+        "fix": "Voeg na iedere actie één duidelijke pauze toe en controleer samen de steunvoeten."
+      }
+    ],
+    "progression": "Minstens vijf opeenvolgende keuzes zonder vooraf bekende volgorde; daarna oefen je met een geleidelijk kortere pauze tussen keuzes."
+  },
+  "1.4": {
+    "why": "Bij een saída veranderen beide dansers hun onderlinge positie of pad. De entree, vrije ruimte en exit moeten kloppen, anders weten de voeten wel waarheen maar ontbreekt een veilige overgang.",
+    "leaderCue": "Nicky: neem de gekozen bekende variant als uitgangspunt. Maak vóór het openen ruimte voor Linda's pad; behoud een herkenbare uitnodiging tot aan de terugkeer.",
+    "followerCue": "Linda: controleer voor elke overgang welke voet vrij is. Volg je eigen beschikbare pad en wacht op de uitnodiging om terug te sluiten.",
+    "drill": "Loop elk eerst je pad van een bekende saída zonder partner. Oefen samen alleen entree en kern, stop op stabiele steun, en voeg de exit toe. Herhaal viermaal voordat jullie de variant in vrij wandelen plaatsen.",
+    "issues": [
+      {
+        "symptom": "De voeten kruisen onbedoeld elkaars pad.",
+        "cause": "Eén positieovergang neemt mogelijk ruimte weg.",
+        "fix": "Markeer of wijs ieder pad aan, verklein de passen en herhaal alleen het openen."
+      },
+      {
+        "symptom": "Bij het sluiten moet Linda haasten.",
+        "cause": "De exit wordt mogelijk ingezet vóór haar huidige transfer af is.",
+        "fix": "Pauzeer in de open positie, controleer beide steunvoeten en nodig pas dan de terugkeer uit."
+      }
+    ],
+    "progression": "Vier rustige uitvoeringen met een herkenbare entree en exit, daarna twee verschillende starts vanuit vertrouwd vrij dansen."
+  },
+  "1.5": {
+    "why": "Een rotatie blijft beheersbaar wanneer je eigen steun en bewegingsruimte de draai toelaten. Een grotere hoek of wederzijdse balansrelatie is geen vereiste voor een goede eenvoudige draai.",
+    "leaderCue": "Nicky: bereid een kleine richtingsverandering voor, geef ruimte voor de draai en laat de partner de eigen steun zoeken. Stop zodra stabiliteit of comfort verdwijnt.",
+    "followerCue": "Linda: houd de draai klein en laat je voet of een rustige stap meebewegen. Eindig op een eigen stabiele steun, zonder Nicky te moeten gebruiken als anker.",
+    "drill": "Oefen solo drie kleine kwartdraaien per kant met vrije voetplaatsing. Herhaal samen een vertrouwde kleine richtingsverandering en pauzeer na afloop. Laat counterbalance buiten deze oefening, tenzij afzonderlijk deskundig aangeleerd.",
+    "issues": [
+      {
+        "symptom": "Een voet blijft vaststaan terwijl het bovenlichaam draait.",
+        "cause": "De gekozen hoek is mogelijk groter dan de steun toelaat.",
+        "fix": "Stop; oefen opnieuw met minder rotatie en een voetplaatsing die de beweging vrijlaat."
+      },
+      {
+        "symptom": "Na de draai leunt één partner op de ander.",
+        "cause": "De draai eindigt mogelijk buiten de eigen stabiele steun.",
+        "fix": "Keer terug naar een solo-oefening en eindig iedere kleine draai met een rustige, stabiele stop."
+      }
+    ],
+    "progression": "Drie gecontroleerde rotaties per kant, elk met een stabiele stop en zonder opvang door de ander. Vergroot de hoek niet zolang dit niet lukt."
+  },
+  "2.1": {
+    "why": "Een diagonaal combineert voor/achterwaarts en zijwaarts bewegen. Als de richting eerder herkenbaar is, kan de volger haar vrije voet passend plaatsen zonder dat de handen het pad corrigeren.",
+    "leaderCue": "Nicky: kies rechtdoor of een kleine diagonaal vóór je transfer. Bereid die richting herkenbaar voor en maak ruimte; stuur niet tijdens de stap alsnog opzij.",
+    "followerCue": "Linda: wacht op de richting, laat de vrije voet het aangeboden pad volgen en behoud je eigen balans. Kies bij weinig ruimte een kleinere stap.",
+    "drill": "Wijs op de vloer een denkbeeldige rechte lijn en twee diagonalen aan. Loop ze ieder solo. Oefen samen zes kleine transfers met willekeurige keuze tussen rechtuit en diagonaal, zonder vooraf aankondigen.",
+    "issues": [
+      {
+        "symptom": "De diagonale uitnodiging eindigt bij Linda rechtdoor.",
+        "cause": "De zijwaartse component is mogelijk pas tijdens de stap herkenbaar.",
+        "fix": "Pauzeer vóór de transfer en laat de gekozen richting eerder en kleiner ontstaan."
+      },
+      {
+        "symptom": "Linda wordt zijwaarts uit balans getrokken.",
+        "cause": "Er wordt mogelijk armsturing gebruikt om de diagonaal groter te maken.",
+        "fix": "Verklein de hoek en afstand; herhaal zonder zijwaarts trekken aan het frame."
+      }
+    ],
+    "progression": "Minstens vijf van zes richtingskeuzes komen overeen met de bedoeling; herhaal daarna vanuit twee vertrouwde startposities."
+  },
+  "2.2": {
+    "why": "Bij een cirkelvormig partnerpad is de looprichting iets anders dan de eigen lichaamsrotatie. Door de route op te delen in kleine transfers, kunnen beiden hun balans en ruimte blijven controleren.",
+    "leaderCue": "Nicky: kies eerst een klein gezamenlijk kwartcirkelpad. Laat na elke transfer ruimte over voor een stop; kies de terugkeer voordat de route onduidelijk wordt.",
+    "followerCue": "Linda: volg het actuele gebogen pad, niet een verwachte volledige cirkel. Behoud zelfstandige steun en vertraag zodra de uitnodiging of beschikbare ruimte onduidelijk wordt.",
+    "drill": "Markeer denkbeeldig twee startplaatsen en een kwartcirkel. Loop die solo in beide richtingen. Doe samen drie kleine stappende transfers langs een boog, pauzeer na elk en keer vanuit stabiele steun terug naar vertrouwde basis.",
+    "issues": [
+      {
+        "symptom": "De cirkel wordt steeds groter of sneller.",
+        "cause": "De volgende actie wordt mogelijk gekozen vóór stabiliteit is hersteld.",
+        "fix": "Beperk de route tot een kwartcirkel en stop na iedere kleine transfer."
+      },
+      {
+        "symptom": "De terugkeer vraagt een onverwachte zijstap.",
+        "cause": "De exit is mogelijk nog niet voorbereid vanuit de actuele steun.",
+        "fix": "Onderbreek de boog eerder, controleer vrije voeten en oefen alleen de terugkeer."
+      }
+    ],
+    "progression": "Drie compacte kwartcirkelroutes met stabiele stops en duidelijke exit. Dit blijft een rotatieprincipe; een specifieke Around the World-variant vraagt aparte instructie."
+  },
+  "2.3": {
+    "why": "Een verandering van relatieve positie is een gezamenlijk pad door de ruimte. Het eindplaatje is minder belangrijk dan een overgang die beiden kunnen volgen zonder druk, verlies van ritme of botsende voeten.",
+    "leaderCue": "Nicky: kies een vertrouwde eindpositie en loop je eigen pad zodanig dat Linda's route vrij blijft. Laat de overgang ontstaan in plaats van haar met armen op de eindplek te zetten.",
+    "followerCue": "Linda: behoud een eigen steun bij elke transfer. Blijf reageren op de actuele richting; neem geen nieuwe eindpositie aan voordat de ruimte en uitnodiging daarvoor duidelijk zijn.",
+    "drill": "Wijs twee comfortabele bekende posities aan en loop afzonderlijk jullie routes ertussen. Oefen samen vier keer A naar B en terug, telkens met een korte stop halverwege om ruimte en steun te controleren.",
+    "issues": [
+      {
+        "symptom": "Jullie raken elkaar met voeten of benen tijdens de overgang.",
+        "cause": "De individuele routes lopen mogelijk door dezelfde ruimte.",
+        "fix": "Stop, teken of wijs beide routes aan en pas eerst de pasgrootte aan."
+      },
+      {
+        "symptom": "Het ritme stopt zodra de nieuwe positie wordt bereikt.",
+        "cause": "De aandacht ligt mogelijk op het eindplaatje, niet op het vervolg.",
+        "fix": "Spreek een vertrouwde basis als exit af en oefen de laatste transfer plus eerste vervolgstap."
+      }
+    ],
+    "progression": "Vier positiewisselingen en veilige terugkeer zonder duwen, ongeplande herstelstap of verlies van zelfstandige balans. Voeg daarna een rustige puls toe."
+  },
+  "2.4": {
+    "why": "Voetplaatsing is niet hetzelfde als gewicht overbrengen. Een onbelaste tap kan expressie toevoegen terwijl de gezamenlijke transfer beschikbaar blijft.",
+    "leaderCue": "Nicky: houd tijdens een individueel tapje je steun en partnerinformatie duidelijk. Maak de versiering zo klein dat Linda geen extra gezamenlijke stap ervaart.",
+    "followerCue": "Linda: voeg een tap alleen toe als je vrije voet en beschikbare tijd dat toelaten. De volgende gezamenlijke transfer blijft belangrijker dan de versiering.",
+    "drill": "Maak solo vier rustige transfers en vier zachte tikjes met de vrije voet. Oefen samen een eenvoudige basis met een afgesproken rustmoment: één partner tikt eenmaal naast de steunvoet, de ander houdt zijn steun. Wissel na zes rondes.",
+    "issues": [
+      {
+        "symptom": "Na de tap staat het gewicht op de tikkende voet.",
+        "cause": "Het tikje is mogelijk als transfer uitgevoerd.",
+        "fix": "Maak het tikje kleiner en test of de tikkende voet onmiddellijk weer vrij is."
+      },
+      {
+        "symptom": "De partner maakt onbedoeld ook een extra stap.",
+        "cause": "De tap verandert mogelijk de gezamenlijke timing of verbinding.",
+        "fix": "Oefen tijdens een duidelijke gezamenlijke pauze, met minder lichaamsverplaatsing en een kleine lichte tap."
+      }
+    ],
+    "progression": "Zes individuele taps zonder onbedoelde transfer of extra partnerstap; daarna één tap in een vertrouwde wandelreeks en direct terug naar de basis."
+  },
+  "2.5": {
+    "why": "Improvisatie wordt eenvoudiger als je een beperkt aantal bouwstenen vanuit meerdere starts kunt gebruiken. Een rustige reset na een gemiste actie is daarbij even belangrijk als een nieuwe combinatie.",
+    "leaderCue": "Nicky: gebruik eerst slechts wandelen, stop en een bekende richtingswissel. Kies het vervolg op basis van ruimte, steunvoet en Linda's respons, niet uit een vooraf onthouden volgorde.",
+    "followerCue": "Linda: blijf bij de actuele beweging. Als iets niet duidelijk is, kies geen eigen onbekende exit: stabiliseer en bevestig samen een vertrouwde basis.",
+    "drill": "Maak vijf korte rondes van maximaal vier acties met uitsluitend vertrouwde bouwstenen. Onderbreek tussendoor bewust één ronde, stabiliseer op eigen steun, stem af en herstart met een simpele basis.",
+    "issues": [
+      {
+        "symptom": "Iedere ronde eindigt in dezelfde reeks.",
+        "cause": "Een vertrouwde choreografie bepaalt mogelijk het vervolg.",
+        "fix": "Begin vanuit een andere bekende positie of kies één andere bouwsteen op het tweede moment."
+      },
+      {
+        "symptom": "Een gemiste actie leidt tot gehaast corrigeren.",
+        "cause": "Het geplande vervolg krijgt mogelijk voorrang boven de huidige positie.",
+        "fix": "Stop rustig, verifieer steunvoeten en vrije ruimte, en kies een eenvoudige gezamenlijke herstart."
+      }
+    ],
+    "progression": "Vijf verschillende korte, herkenbare reeksen en ten minste één bewuste, comfortabele reset. Voeg pas daarna één nieuwe bouwsteen toe."
+  },
+  "3.1": {
+    "why": "Bij een kleine beweging draagt niet de afstand, maar het duidelijke begin en einde van de gewichtsverplaatsing de informatie. Een rustige respons hoeft geen nieuwe stap te zijn.",
+    "leaderCue": "Nicky: verplaats je eigen gewicht eerst rustig naar één kant. Houd je handen op dezelfde comfortabele contactdruk en laat na iedere transfer twee pulsen ruimte.",
+    "followerCue": "Linda: volg de aangeboden gewichtsverplaatsing tot je stabiel staat. Wacht daar op een nieuwe uitnodiging; maak geen extra stap om de stilte op te vullen.",
+    "drill": "Neem een afgesproken comfortabele houding. Nicky kiest acht kleine transfers in willekeurige richting, met twee rustige pulsen ertussen; Linda noemt na afloop welke uitnodigingen duidelijk waren. Draai de oefenrollen om ter vergelijking.",
+    "issues": [
+      {
+        "symptom": "Linda voelt niet wanneer een nieuwe transfer begint.",
+        "cause": "Het begin is mogelijk te klein of de handen bewegen eerder dan het lichaamsgewicht.",
+        "fix": "Maak de transfer iets duidelijker met het eigen lichaamsgewicht, zonder meer druk; herhaal dezelfde richting driemaal."
+      },
+      {
+        "symptom": "Een van jullie vult iedere stilte met een stap.",
+        "cause": "Een bekend ritmisch patroon wordt automatisch voortgezet.",
+        "fix": "Oefen drie transfers met wisselende wachttijd en controleer of jullie zonder extra stap stabiel kunnen blijven."
+      }
+    ],
+    "progression": "Als minstens zes van acht transfers herkenbaar zijn en beiden de contactdruk prettig vinden: varieer de lengte van de pauze op muziek."
+  },
+  "3.2": {
+    "why": "Dezelfde verplaatsing kan anders aanvoelen door het verloop in de tijd. Meer druk toevoegen verandert het contact, maar levert niet vanzelf betere informatie over timing.",
+    "leaderCue": "Nicky: kies één kleine zijwaartse transfer. Maak variant A gelijkmatig over twee pulsen; geef variant B een iets duidelijker begin, met dezelfde afstand en contactdruk.",
+    "followerCue": "Linda: beschrijf het verschil als geleidelijk of duidelijk begonnen. Benoem ook wanneer de druk verandert; probeer niet vooraf de variant te voorspellen.",
+    "drill": "Doe zes transfers met willekeurig A of B. Nicky vertelt de keuze pas nadat Linda haar indruk heeft gegeven. Test daarna dezelfde zes zonder muziek en vergelijk de reacties.",
+    "issues": [
+      {
+        "symptom": "B voelt als harder vastpakken.",
+        "cause": "De variatie zit mogelijk vooral in de armspanning.",
+        "fix": "Oefen A en B eerst solo. Voeg dan licht contact toe en behoud dezelfde handdruk in beide varianten."
+      },
+      {
+        "symptom": "Linda onderscheidt A en B nauwelijks.",
+        "cause": "Het timingverschil is mogelijk te klein of de andere bewegingskenmerken wisselen tegelijk.",
+        "fix": "Houd richting, afstand en tempo constant en vergroot alleen het verschil in beginverloop, binnen comfort."
+      }
+    ],
+    "progression": "Bij vier of meer herkenbare verschillen uit zes pogingen zonder onaangename druk: probeer A en B op een tweede richting."
+  },
+  "3.3": {
+    "why": "Persoonlijke expressie en een gezamenlijke richtingsuitnodiging zijn verschillende taken. Een isolatie wordt bruikbaar als je de eigen steun en gewenste informatie naar je partner behoudt.",
+    "leaderCue": "Nicky: oefen een kleine ribbenbeweging boven een stabiele steun. Houd de gewenste gezamenlijke pas ongewijzigd en laat Linda vrij in haar lichaamsbeweging.",
+    "followerCue": "Linda: onderzoek solo een kleine comfortabele isolatie terwijl je steunvoet dezelfde blijft. Voeg deze alleen toe wanneer je de gezamenlijke richting nog duidelijk voelt.",
+    "drill": "Test eerst vier kleine isolaties solo zonder extra voetplaatsing. Dans vervolgens samen vier rustige transfers; één voegt bij twee transfers een eigen kleine isolatie toe. De ander benoemt of dit als nieuwe gezamenlijke stap voelde. Wissel.",
+    "issues": [
+      {
+        "symptom": "De partner zet onbedoeld een extra stap.",
+        "cause": "De isolatie verplaatst waarschijnlijk de gezamenlijke richting of contactpunten.",
+        "fix": "Verklein de isolatie, oefen met lossere verbinding en controleer eerst of de basisrichting zonder isolatie herkenbaar is."
+      },
+      {
+        "symptom": "De steun verandert of spieren spannen sterk aan.",
+        "cause": "Het gekozen bewegingsbereik is mogelijk groter dan beheersbaar.",
+        "fix": "Maak de beweging kleiner en oefen solo; laat haar weg zodra zij onprettig aanvoelt."
+      }
+    ],
+    "progression": "Pas als vier rustige transfers met eigen expressie zonder ongeplande stappen lukken: probeer een andere timing."
+  },
+  "3.4": {
+    "why": "Een pauze behoudt de mogelijkheid om verder te bewegen. Door eerst een stabiele situatie te bereiken, kan een hervatting een nieuwe leesbare uitnodiging zijn in plaats van een correctie.",
+    "leaderCue": "Nicky: rond een transfer af, laat twee of vier pulsen rust en nodig daarna rustig opnieuw uit met je eigen verplaatsing. Verhoog de grip niet als de tijd verandert.",
+    "followerCue": "Linda: blijf beschikbaar op een comfortabele steun; tel tijdens de pauze door. Hervat pas wanneer je daadwerkelijk een nieuwe richting voelt.",
+    "drill": "Dans één minuut met slechts drie afgesproken elementen: kleine gewone transfer, pauze van twee of vier pulsen, hervatting. Kies de pauzes tijdens het dansen. Bespreek twee momenten waarop muziek en hervatting voor jullie klopten.",
+    "issues": [
+      {
+        "symptom": "De hervatting voelt als een onverwachte ruk.",
+        "cause": "De uitnodiging begint mogelijk te abrupt na de rust.",
+        "fix": "Vertraag het begin van de eerste nieuwe transfer; oefen driemaal dezelfde hervatting zonder muziek."
+      },
+      {
+        "symptom": "Tijdens de pauze ontstaat instabiliteit of harde contactdruk.",
+        "cause": "Jullie zijn mogelijk gestopt voordat de transfer voldoende stabiel was.",
+        "fix": "Kies een kortere verplaatsing en rond haar af vóór de rust; laat de pauze vervallen als de steun niet comfortabel is."
+      }
+    ],
+    "progression": "Na vier comfortabele pauzes en herkenbare hervattingen: wissel de duur op basis van een gekozen muzikale overgang."
+  },
+  "4.1": {
+    "why": "Konpa is een zelfstandige dans met een eigen ritmische basis. Door eerst één gekozen basic zelfstandig te kunnen herhalen, ontstaat ruimte voor een herkenbare groove zonder extra geforceerde lichaamsactie.",
+    "leaderCue": "Nicky: gebruik één basisvariant uit de lesbron of een eerder geleerde Konpa-basic. Houd het gekozen ritme vast; vermijd figuren en grote richtingswissels.",
+    "followerCue": "Linda: controleer solo waar je gewicht zich bij iedere transfer bevindt. Houd dezelfde ritmiek aan in contact, zonder naar een vertrouwde Kizomba-basic te schakelen.",
+    "drill": "Kies samen één concrete basisvariant. Oefen ieder afzonderlijk vier herhalingen met rustige telling. Dans dan dertig seconden samen en test één eenvoudige richtingsverandering. Geen bron beschikbaar? Gebruik een eerder geleerde Konpa-basic; oefen anders eerst alleen rustige transfers zonder die als Konpa-patroon te bestempelen.",
+    "issues": [
+      {
+        "symptom": "De timing verandert zodra jullie draaien.",
+        "cause": "De richtingsverandering is mogelijk nog te groot of de basic is niet zelfstandig stabiel.",
+        "fix": "Herhaal dertig seconden zonder richtingwissels en voeg daarna één kleinere verandering toe."
+      },
+      {
+        "symptom": "De heupbeweging voelt gemaakt of gespannen.",
+        "cause": "De lichaamsactie wordt mogelijk los van de gewichtsverplaatsing afgedwongen.",
+        "fix": "Laat de extra heupactie weg; oefen een ontspannen kleine basis en voeg alleen een vrijwillige comfortabele groove toe."
+      }
+    ],
+    "progression": "Als jullie dertig seconden dezelfde basic en één kleine richtingswissel zonder ritmeverlies uitvoeren: onderzoek een tweede vertrouwde richting."
+  },
+  "4.2": {
+    "why": "Een kleine, vloeiende achtvormige beweging kan expressie toevoegen zonder een extra gewichtsactie te eisen. Stabiliteit en ritme blijven belangrijker dan de geometrische vorm.",
+    "leaderCue": "Nicky: behoud het ritme van jullie basic wanneer je jouw eigen kleine groove verkent. Laat je partner zelf kiezen hoeveel lichaamsbeweging prettig is.",
+    "followerCue": "Linda: begin met een kleine soepele verplaatsing naar links en rechts en onderzoek daarna een zachte circulaire verbinding. Vergroot niet wanneer de knie- of rugbeweging onprettig voelt.",
+    "drill": "Oefen solo twintig seconden gewone basis, twintig seconden met een kleine achtvormige bewegingsintentie en twintig seconden basis. Herhaal samen op comfortabele afstand, ieder met zelfstandig gekozen bereik. Tel de puls door.",
+    "issues": [
+      {
+        "symptom": "De figure 8 verandert de basispassen.",
+        "cause": "De lichaamsbeweging vraagt mogelijk meer gewichtsverplaatsing dan bedoeld.",
+        "fix": "Verklein haar totdat het oorspronkelijke patroon weer mogelijk is; oefen eerst solo zonder extra pas."
+      },
+      {
+        "symptom": "De partner voelt duwende beweging bij heupen of armen.",
+        "cause": "Eigen groove wordt mogelijk als gezamenlijke lichaamsactie opgelegd.",
+        "fix": "Vergroot de onderlinge afstand en oefen ieder de eigen groove zonder lichamelijke sturing."
+      }
+    ],
+    "progression": "Als twee overgangen van basic naar groove en terug comfortabel lukken zonder ritmeverlies: wissel de momenten op muziek."
+  },
+  "4.3": {
+    "why": "Een goede hold maakt gezamenlijke richting leesbaar en laat onafhankelijke groove bestaan. De afstand is daarom een functionele en wederzijds afgesproken keuze, geen vast voorschrift.",
+    "leaderCue": "Nicky: spreek een afstand af, maak een rustige basic en test één kleine richtingsuitnodiging zonder harder vast te houden.",
+    "followerCue": "Linda: controleer of je je eigen gewicht en groove kunt behouden. Vraag om een andere afstand als de beweging begrensd of oncomfortabel voelt.",
+    "drill": "Kies twee houdingen die beiden prettig vinden. Dans in iedere houding dertig seconden dezelfde bekende basic, inclusief één zachte richtingwissel. Geef daarna ieder een score van 1–5 voor comfort en duidelijkheid.",
+    "issues": [
+      {
+        "symptom": "De groove stopt zodra jullie elkaar vasthouden.",
+        "cause": "De gekozen houding beperkt mogelijk zelfstandige beweging.",
+        "fix": "Maak meer ruimte, ontspan het contact en test opnieuw eerst alleen de basic."
+      },
+      {
+        "symptom": "Een richtingwissel voelt als trekken.",
+        "cause": "De uitnodiging is mogelijk te groot of begint in de armen.",
+        "fix": "Oefen de kleine richtingswisseling vanuit eigen verplaatsing en behoud dezelfde comfortabele contactdruk."
+      }
+    ],
+    "progression": "Gebruik de houding die beiden minstens 4 op 5 voor comfort geven en waarin de richtingwissel herkenbaar blijft. Experimenteer pas daarna met een andere afstand."
+  },
+  "4.4": {
+    "why": "Een voet kan de vloer aanraken zonder het lichaamsgewicht over te nemen. Het onderscheid bepaalt of een versiering extra gezamenlijke richting veroorzaakt of naast de basic kan bestaan.",
+    "leaderCue": "Nicky: voeg alleen op een stabiele steun een kleine onbelaste tap toe. Laat de partner haar basic voortzetten; breng daarna de vrije voet terug vóór de volgende bedoelde transfer.",
+    "followerCue": "Linda: voel eerst welke voet werkelijk steun geeft. Oefen een tap als persoonlijke versiering zonder de richting of timing van de gezamenlijke basis te veranderen.",
+    "drill": "Oefen ieder viermaal dezelfde bekende basic met één kleine vrijevoet-tap op een zelfgekozen passend moment. Dans samen en laat één partner telkens één tap doen; de ander behoudt de basic. Wissel na vier herhalingen.",
+    "issues": [
+      {
+        "symptom": "Na de tap begint de volgende pas met de verkeerde voet.",
+        "cause": "De tap nam mogelijk onbedoeld gewicht over.",
+        "fix": "Oefen staand: raak de vloer licht aan met de vrije voet en til haar weer op zonder extra gewichtsverplaatsing. Voeg pas daarna de tap terug toe."
+      },
+      {
+        "symptom": "De partner stopt of volgt de tap onbedoeld.",
+        "cause": "De versiering geeft mogelijk een nieuwe gezamenlijke impuls.",
+        "fix": "Verklein de tap en oefen onderling met meer ruimte; behoud hetzelfde basisritme en dezelfde richtingsinformatie."
+      }
+    ],
+    "progression": "Na vier duidelijke terugkeren naar de basic zonder dat de ander hoeft te corrigeren: test een andere haalbare tapplaatsing."
+  },
+  "4.5": {
+    "why": "De kwaliteit van Gouyad-expressie hangt niet af van fysieke nabijheid. De beweging wordt pas een bruikbare gezamenlijke ervaring als ieder eigen ritme, lichaamsbereik en grenzen kan kiezen.",
+    "leaderCue": "Nicky: vraag vóór de oefening welke afstand prettig is. Houd de eigen lichaamsbeweging klein en laat ruimte voor een afwijkende groove of een stop van Linda.",
+    "followerCue": "Linda: kies zelfstandig een kleine circulaire of achtvormige intentie binnen jouw comfort. Zeg direct 'meer ruimte' of 'stop' zodra dat nodig is; je hoeft de demonstratie niet te kopiëren.",
+    "drill": "Maak een stopafspraak voordat jullie beginnen. Oefen twintig seconden apart, gevolgd door twintig seconden samen op een overeengekomen afstand. Test eenmaal bewust 'meer ruimte' en stop; daarna hervatten alleen als beiden dat willen.",
+    "issues": [
+      {
+        "symptom": "Een partner voelt dat de lichaamsbeweging wordt opgelegd.",
+        "cause": "Nabijheid of contactdruk is mogelijk groter dan afgesproken.",
+        "fix": "Stop samen, vergroot afstand en ga terug naar individuele groove. Hervat alleen na nieuwe instemming."
+      },
+      {
+        "symptom": "De basisgroove verdwijnt zodra de lichaamsbeweging groter wordt.",
+        "cause": "Het gekozen bereik maakt de gewichtscontrole mogelijk moeilijker.",
+        "fix": "Verklein de lichaamsbeweging en tel de basispuls. Gebruik desnoods alleen rustige eigen gewichtsverplaatsingen."
+      }
+    ],
+    "progression": "Als beiden de afstand prettig vinden, ritme behouden en een stop direct mogelijk is: varieer alleen timing of richting, niet automatisch de nabijheid."
+  },
+  "5.1": {
+    "why": "De muziekpuls is het referentiekader; je transferfrequentie kan daar een andere verhouding toe hebben. Dat is iets anders dan de muziek zelf sneller of langzamer maken.",
+    "leaderCue": "Nicky: oefen met de visuele metronoom vier pulsen één transfer per puls, daarna vier pulsen één transfer per twee pulsen. Kondig de langere transfer aan met je eigen bewegingsverloop.",
+    "followerCue": "Linda: tel de onderliggende pulsen door, ook bij minder stappen. Blijf bij de aangeboden transfer totdat een volgende beweging herkenbaar wordt.",
+    "drill": "Kies 70 BPM op de visuele metronoom. Dans vier pulsen normaal, vier pulsen langzamer en vier normaal: in totaal 10 transfers. Herhaal tweemaal en laat Nicky daarna het wisselmoment kiezen terwijl Linda blijft tellen.",
+    "issues": [
+      {
+        "symptom": "Linda zet een extra stap halverwege een langzame transfer.",
+        "cause": "De wijziging in stapfrequentie is mogelijk niet tijdig herkenbaar.",
+        "fix": "Oefen eerst de langere transfer afzonderlijk over twee pulsen en voeg pas daarna de overgang naar de gewone timing toe."
+      },
+      {
+        "symptom": "Na de langzame passage raken jullie de tel kwijt.",
+        "cause": "De muziekpuls is mogelijk niet onafhankelijk van de stappen bijgehouden.",
+        "fix": "Tel vier pulsen zonder te stappen en oefen daarna de overgang opnieuw met visuele puls."
+      }
+    ],
+    "progression": "Als twee reeksen correct lukken zonder extra transfer of ruk: varieer de lengte van de langzame passage zonder vooraf het wisselmoment te zeggen."
+  },
+  "5.2": {
+    "why": "Vertraging verandert de tijd waarin dezelfde beweging plaatsvindt. Als gewicht en afstand beheersbaar blijven, kan de beweging langzaam verlopen zonder dat de ene partner de andere tegenhoudt.",
+    "leaderCue": "Nicky: kies dezelfde kleine zijwaartse transfer voor variant A en B. Verdeel A over één puls en B over twee; maak het begin geleidelijk en houd de contactdruk gelijk.",
+    "followerCue": "Linda: volg het geleidelijke verloop zonder al halverwege de tweede transfer te beginnen. Rond de verplaatsing comfortabel af en behoud je eigen steun.",
+    "drill": "Kies een rustige visuele puls. Doe solo vier korte transfers over één puls en vier over twee pulsen. Herhaal samen driemaal in gemengde volgorde. Beoordeel of de langere beweging continu blijft en de volgende normale pas herkenbaar is.",
+    "issues": [
+      {
+        "symptom": "De slow motion voelt schokkerig.",
+        "cause": "De beweging stopt mogelijk halverwege in plaats van geleidelijk verder te lopen.",
+        "fix": "Verklein de afstand en probeer de verplaatsing gelijkmatig over twee pulsen te verdelen; laat langere timing voorlopig weg."
+      },
+      {
+        "symptom": "Er ontstaat gespannen contact bij het vertragen.",
+        "cause": "De timing wordt mogelijk met armen geremd in plaats van met eigen bewegingsverloop aangegeven.",
+        "fix": "Oefen eerst solo en vervolgens met licht contact; laat de partner stoppen als de timing niet comfortabel is."
+      }
+    ],
+    "progression": "Bij zes van acht vloeiende gezamenlijke transfers zonder extra druk: varieer een langere transfer binnen jullie gewone basic."
+  },
+  "5.3": {
+    "why": "Een accent markeert iets in muziek of beweging, terwijl een stop daadwerkelijk minder of geen verplaatsing geeft. Door momentum vroeg af te bouwen blijft het onderscheid leesbaar en comfortabel.",
+    "leaderCue": "Nicky: laat een accent eens ontstaan uit het verloop van een kleine transfer zonder deze te stoppen. Bereid een echte stop eerder voor en vermijd iedere abrupte armrem.",
+    "followerCue": "Linda: rond de actuele beweging af met eigen balans en neem geen hervattingspas vanzelf. Beschrijf of je een accent, een stop of onduidelijkheid voelde.",
+    "drill": "Oefen eerst één accent en één stabiele stop afzonderlijk. Dans daarna zes korte fragmenten; Nicky kiest accent of stop en Linda zegt pas achteraf welke zij voelde. Tel tijdens een stop door.",
+    "issues": [
+      {
+        "symptom": "Ieder accent wordt ervaren als een stop.",
+        "cause": "Het accent onderbreekt mogelijk onbedoeld de transfer.",
+        "fix": "Laat de gekozen verplaatsing doorlopen; markeer de puls alleen met een kleine verandering in het bewegingsverloop."
+      },
+      {
+        "symptom": "Een stop vraagt een herstelstap.",
+        "cause": "De snelheid of omvang van de voorgaande beweging is mogelijk te groot.",
+        "fix": "Verklein de voorafgaande verplaatsing en bereid de stabiele steun eerder voor; oefen een rustige hervatting afzonderlijk."
+      }
+    ],
+    "progression": "Bij vier of meer herkenbare accenten/stops uit zes pogingen zonder verlies van balans: verbind de keuze aan een hoorbaar muzikaal moment."
+  },
+  "5.4": {
+    "why": "Een technical wordt herbruikbaar als je de gemeenschappelijke bewegingskern en steunmomenten begrijpt. Dan kun je vanuit een passende entree leiden zonder dat de partner een volledig patroon moet raden.",
+    "leaderCue": "Nicky: teken voor een bekende veilige combinatie de entree, kern en exit. Markeer waar beide partners gewicht dragen en kies slechts één kernactie die zonder forceren kan worden uitgenodigd.",
+    "followerCue": "Linda: loop eerst je eigen pad in rustige telling. Benoem bij ieder overgangsmoment welke voet steun draagt; wacht in partnerdans op de actuele uitnodiging in plaats van de volgende pas te onthouden.",
+    "drill": "Kies één haalbare deelcombinatie uit de bron of jullie repertoire; sla onbeheerste trucs over. Oefen drie soloherhalingen, daarna drie gezamenlijke herhalingen. Test vervolgens twee willekeurige keuzes: vanuit dezelfde entree de technische kern of de vertrouwde basic.",
+    "issues": [
+      {
+        "symptom": "De combinatie lukt alleen als Linda vooraf weet wat komt.",
+        "cause": "De richting of transfer van minstens één overgang wordt mogelijk niet duidelijk uitgenodigd.",
+        "fix": "Isoleer het eerste onduidelijke moment en oefen het naast één herkenbaar alternatief; keer tussendoor terug naar de basis."
+      },
+      {
+        "symptom": "De variatie eindigt instabiel of met extra passen.",
+        "cause": "De draagvoet, uitgangspositie of beschikbare ruimte past mogelijk niet bij de gekozen exit.",
+        "fix": "Gebruik de vertrouwde exit en controleer solo de steunmomenten en ruimte; test een nieuwe exit pas als de kern stabiel is."
+      }
+    ],
+    "progression": "Na drie stabiele herhalingen en een herkenbaar alternatief zonder vooraf afgesproken patroon: onderzoek één andere veilige entree of exit."
+  },
+  "5.5": {
+    "why": "Ritmische variatie verandert niet automatisch de bewegingskern. Door één timingparameter tegelijk te wijzigen, wordt zichtbaar welk probleem door richting en welk probleem door ritme ontstaat.",
+    "leaderCue": "Nicky: kies een stabiele technische kern in normale telling. Verleng bijvoorbeeld één beheersbare transfer van één naar twee pulsen, zonder tegelijk de richting te veranderen.",
+    "followerCue": "Linda: benoem voor de kern waar de steunvoet staat. Volg de gewijzigde transferduur zonder een extra stap op de tussenpuls te plannen.",
+    "drill": "Oefen een korte veilige bekende combinatie in normale timing. Kies één concrete timingvariant, bijvoorbeeld een langere transfer, en maak die eerst solo. Herhaal samen drie gewone en drie gevarieerde uitvoeringen in willekeurige volgorde; keer telkens terug naar dezelfde basic.",
+    "issues": [
+      {
+        "symptom": "Linda wisselt steunvoet op een moment dat geen transfer bedoeld was.",
+        "cause": "De timingvariant is mogelijk onvoldoende onderscheiden van een extra voetactie.",
+        "fix": "Oefen alleen de betreffende transfer over twee pulsen; voeg geen extra voetversiering toe totdat de uitnodiging helder is."
+      },
+      {
+        "symptom": "De richting verandert onbedoeld zodra het ritme wijzigt.",
+        "cause": "Timing en mechanica worden misschien tegelijk aangepast.",
+        "fix": "Behoud precies dezelfde veilige kern en verander alleen één tijdsduur. Loop daarna weer de normale variant."
+      }
+    ],
+    "progression": "Als drie uitvoeringen met de variant stabiel terugkeren naar de basic: kies pas dan een andere ritmische variatie en benoem waar de afwijking ten opzichte van de puls werkelijk zit."
+  },
+  "5.6": {
+    "why": "Muzikale frasering is niet hetzelfde als iedere tel invullen. Door uit enkele beheerste acties te kiezen op betekenisvolle momenten, ontstaat samenhang zonder dat nieuwe figuren nodig zijn.",
+    "leaderCue": "Nicky: kies maximaal drie beschikbare acties: een gewone transfer, rustige vertraging en stabiele pauze. Luister op een muzikaal overgangsmoment en kies alleen wat nu bij ruimte en steun past.",
+    "followerCue": "Linda: luister mee, behoud balans en laat muzikale expressie klein genoeg dat de actuele gezamenlijke richting herkenbaar blijft. Vertel achteraf welke keuze bij muziek en contact aansloot.",
+    "drill": "Luister één keer naar een kort fragment en benoem samen twee hoorbare veranderingen, bijvoorbeeld in dynamiek of ritme. Dans het opnieuw met jullie drie beschikbare acties. Dans nogmaals met andere keuzes en bespreek welke door beweging of muziek werden ingegeven.",
+    "issues": [
+      {
+        "symptom": "Er volgt op ieder accent een nieuwe figuur.",
+        "cause": "Muzikale interpretatie wordt mogelijk verward met het tonen van techniek.",
+        "fix": "Beperk de ronde tot basic en één pauze; gebruik de gewone basis bewust als keuze en luister naar het verschil."
+      },
+      {
+        "symptom": "Een muzikaal passend idee leidt tot een onduidelijke partneractie.",
+        "cause": "De gekozen actie houdt mogelijk geen rekening met de steun of beweging die al gaande is.",
+        "fix": "Stel de technische keuze uit, voltooi de actuele transfer en neem de eerstvolgende comfortabele gelegenheid."
+      }
+    ],
+    "progression": "Als jullie twee keuzes concreet kunnen koppelen aan muziek én beide partners ze comfortabel vonden: dans een ander fragment met dezelfde beperkte set acties."
+  }
+};
+for (const l of lessons) l.coach = coachData[l.code];
