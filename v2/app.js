@@ -15,7 +15,7 @@ function cloudChanged(){
  if(header)header.textContent=LABELS[activeProfile]+' · '+(info?.member&&(activeProfile==='together'||activeProfile===info.member)?'cloud':'lokaal');
  const page=location.hash.slice(1).split('/')[0]||'home';
  if(changed&&['home','progress','learn','lesson'].includes(page))render();
- if(info&&page==='settings'&&!pendingDataAction&&!document.querySelector('#sync-email:focus, #sync-password:focus')&&document.querySelector('#sync-controls')){
+ if(info&&page==='settings'&&!pendingDataAction&&!document.querySelector('#sync-controls input:focus')&&document.querySelector('#sync-controls')){
    const el=document.querySelector('#sync-controls');el.innerHTML=cloudControls();
  }
 }
@@ -302,9 +302,15 @@ function confirmDataHtml(){
  const detail=reset?'Alle lesresultaten, notities, favorieten, oefenpunten, hervatposities en het oefendagboek van het geselecteerde profiel worden verwijderd. Als sync aanstaat, wordt ook de cloudvoortgang van dit profiel gereset. Thema en oefenvoorkeuren blijven bewaard. Exporteer eerst een back-up als je later wilt kunnen herstellen.':`Deze back-up bevat gegevens van ${Object.keys(pendingDataAction.progress.lesson).length} lessen en ${pendingDataAction.progress.sessions.length} oefensessies. De voortgang van het geselecteerde profiel wordt vervangen; instellingen blijven behouden.`;
  return `<section class="settings-confirm" aria-labelledby="confirm-title"><h3 id="confirm-title">${reset?'Voortgang definitief resetten?':'Voortgang vervangen?'}</h3><p>${e(detail)}</p><label for="confirm-progress-word">Typ <strong>${word}</strong> om profiel ${e(LABELS[activeProfile])} te bevestigen.</label><input id="confirm-progress-word" type="text" autocomplete="off" spellcheck="false"><div class="settings-actions">${button('Annuleren','cancel-data','ghost')}${button(reset?'Definitief resetten':'Back-up herstellen','confirm-data','danger','disabled')}</div></section>`;
 }
+function recoveryControls(recovery){
+ const label=e(recovery.email);
+ if(recovery.stage==='password')return `<p>Je e-mailadres is geverifieerd: <strong>${label}</strong>.</p><div class="field"><label for="recovery-new">Nieuw wachtwoord (minimaal 12 tekens)</label><input id="recovery-new" type="password" minlength="12" autocomplete="new-password"></div><div class="field"><label for="recovery-repeat">Herhaal nieuw wachtwoord</label><input id="recovery-repeat" type="password" minlength="12" autocomplete="new-password"></div><div class="settings-actions">${button('Wachtwoord opslaan','recovery-complete','primary')}${button('Annuleren','recovery-cancel','ghost')}</div>`;
+ return `<p>Wachtwoordherstel voor <strong>${label}</strong>.</p><ol><li>Open je inbox of spam.</li><li>Kopieer de link in de mail (lang indrukken, linkadres kopiëren). Klik de link niet aan. Als de mail een cijfercode bevat, kun je die gebruiken.</li><li>Plak de link of code hieronder, alleen in deze app.</li></ol><div class="field"><label for="recovery-proof">Herstellink of cijfercode</label><input id="recovery-proof" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"></div><div class="settings-actions">${button('Verifiëren','recovery-verify','primary')}${button('Opnieuw versturen','recovery-resend','ghost')}${button('Annuleren','recovery-cancel','ghost')}</div>`;
+}
 function cloudControls(){
  const info=cloud?.info()||{message:'Lokaal oefenen is mogelijk.',conflicts:[]};
- return `<p id="sync-status" role="status">${e(info.message)}</p>${info.signedIn?`<p>${info.member?'Aangemeld als '+e(LABELS[info.member])+'. Sync omvat Samen en je eigen profiel. Het andere persoonlijke profiel blijft op dit apparaat lokaal.':'Account wordt gecontroleerd.'}</p><div class="settings-actions">${button('Nu synchroniseren','sync-now')}${button('Uitloggen','sync-logout','ghost')}</div>`:`<div class="field"><label for="sync-email">Bestaand e-mailadres</label><input id="sync-email" type="email" autocomplete="username"></div><div class="field"><label for="sync-password">Wachtwoord</label><input id="sync-password" type="password" autocomplete="current-password"></div>${button('Inloggen en synchroniseren','sync-login','primary')}`}
+ if(info.recovery)return `<p id="sync-status" role="status">${e(info.message)}</p>${recoveryControls(info.recovery)}`;
+ return `<p id="sync-status" role="status">${e(info.message)}</p>${info.signedIn?`<p>${info.member?'Aangemeld als '+e(LABELS[info.member])+'. Sync omvat Samen en je eigen profiel. Het andere persoonlijke profiel blijft op dit apparaat lokaal.':'Account wordt gecontroleerd.'}</p><div class="settings-actions">${button('Nu synchroniseren','sync-now')}${button('Uitloggen','sync-logout','ghost')}</div>`:`<div class="field"><label for="sync-email">Bestaand e-mailadres</label><input id="sync-email" type="email" autocomplete="username"></div><div class="field"><label for="sync-password">Wachtwoord</label><input id="sync-password" type="password" autocomplete="current-password"></div>${button('Inloggen en synchroniseren','sync-login','primary')}${button('Wachtwoord vergeten?','recovery-request','ghost')}${button('Ik heb al een herstelmail','recovery-resume','ghost')}`}
  ${info.conflicts.map(id=>`<section class="settings-confirm"><h3>${e(LABELS[id])}: twee verschillende versies</h3><p>Er zijn wijzigingen op beide apparaten. Kies bewust welke versie actief wordt. Beide versies worden eerst in het lokale archief bewaard; exporteer dit via Instellingen.</p><div class="settings-actions">${button('Gebruik dit apparaat','sync-resolve-local','secondary','data-value="'+id+'"')}${button('Gebruik cloud','sync-resolve-cloud','secondary','data-value="'+id+'"')}</div></section>`).join('')}`;
 }
 function renderSettings(){
@@ -338,6 +344,21 @@ document.addEventListener('click',async ev=>{
   const email=document.querySelector('#sync-email')?.value.trim(),input=document.querySelector('#sync-password'),password=input?.value;
   if(!email||!password){notify('Vul je e-mailadres en wachtwoord in.');return}
   btn.disabled=true;try{await cloud.login(email,password);input.value='';notify('Aangemeld. Synchronisatie wordt gestart.')}catch(err){notify(err.message);btn.disabled=false}return;
+ }
+ if(action.startsWith('recovery-')){
+  if(!cloud)return;
+  const fields={email:document.querySelector('#sync-email')?.value.trim(),proof:document.querySelector('#recovery-proof'),password:document.querySelector('#recovery-new'),repeat:document.querySelector('#recovery-repeat')};
+  const recoveryButtons=[...document.querySelectorAll('#sync-controls button')];recoveryButtons.forEach(b=>b.disabled=true);
+  try{
+   if(action==='recovery-request'){await cloud.requestRecovery(fields.email);}
+   else if(action==='recovery-resume'){cloud.resumeRecovery(fields.email);}
+   else if(action==='recovery-resend'){await cloud.requestRecovery(cloud.info().recovery?.email);}
+   else if(action==='recovery-verify'){await cloud.verifyRecovery(fields.proof?.value);if(fields.proof)fields.proof.value='';}
+   else if(action==='recovery-complete'){await cloud.completeRecovery(fields.password?.value,fields.repeat?.value);if(fields.password)fields.password.value='';if(fields.repeat)fields.repeat.value='';notify('Wachtwoord gewijzigd. Je bent aangemeld.');}
+   else if(action==='recovery-cancel'){await cloud.cancelRecovery();}
+   if(location.hash==='#settings')renderSettings();
+  }catch(err){notify(err.message);recoveryButtons.forEach(b=>b.disabled=false);}
+  return;
  }
  if(action==='sync-now'){cloud?.sync();return;}
  if(action==='sync-logout'){try{await cloud?.logout();renderSettings()}catch{notify('Uitloggen mislukt.')}return;}
