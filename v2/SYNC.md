@@ -8,3 +8,6 @@
 - De service worker cachet alleen statische appbestanden, geen auth- of cloudgegevens. Offline openen vereist een geslaagde online installatie van de app-shell.
 - De SQL-migratie bevat geen gebruikersidentificatoren; de twee bevestigde bestaande accounts zijn apart server-side aan de ledenlijst gekoppeld.
 - Build vanuit v2: npm ci && npm run build; test: npm test.
+
+## Wachtwoord vergeten
+Gebruik Instellingen → Profiel & synchronisatie → Wachtwoord vergeten. Supabase stuurt de herstelmail naar het bestaande Dansreis-account. Kopieer de ongeopende link uit die mail naar het herstelveld in de app, of vul de cijfercode in als de mail die bevat. De app verifieert de link rechtstreeks met de bestaande Supabase-authenticatie, zonder afhankelijkheid van een nieuw redirect-adres. Pas na verificatie kun je een nieuw wachtwoord instellen. De bestaande account-ID en voortgang veranderen niet. Deel de herstellink of code nooit met iemand anders.
