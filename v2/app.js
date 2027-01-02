@@ -37,38 +37,49 @@ function lessonRow(l){
 }
 const mastered=()=>lessons.filter(l=>get(l).status==='mastered').length;
 function nextLesson(){return lessons.find(l=>activeIssue(l))||lessons.find(l=>get(l).status==='practicing')||lessons.find(l=>get(l).status==='new')||lessons[0];}
-const todayDurations=[10,20,30];
-let todayDuration=todayDurations.includes(state.duration)?state.duration:20;
-function todayFocusRow(l){
- const issue=activeIssue(l);
- return `<a class="today-focus-row" href="#lesson/${e(l.code)}"><span><strong>${e(issue.symptom)}</strong><small>Les ${e(l.code)} · ${e(l.title)}</small></span><span class="today-chevron" aria-hidden="true">›</span></a>`;
+// Each dance has its own learning track; Urban Kiz combines its two phases.
+const dashboardTracks=[
+ {id:'kizomba',name:'Kizomba',phases:[1]},
+ {id:'urban',name:'Urban Kiz',phases:[2,5]},
+ {id:'douceur',name:'Douceur',phases:[3]},
+ {id:'konpa',name:'Konpa',phases:[4]}
+];
+const dashboardTrackFor=l=>dashboardTracks.find(t=>t.phases.includes(l.phase));
+function rememberDashboardPosition(l,tab){
+ const track=dashboardTrackFor(l), part=tab==='overview'?'theory':tab==='practice'?'practice':null;
+ if(!track||!part)return;
+ const positions=state.dashboardResume&&typeof state.dashboardResume==='object'?state.dashboardResume:{};
+ if(positions[track.id]?.[part]===l.code)return;
+ state.dashboardResume={...positions,[track.id]:{...positions[track.id],[part]:l.code}};save();
+}
+function dashboardMeasure(group,part,track){
+ const complete=l=>part==='theory'?get(l).quiz===true:l.mastery.every((_,i)=>get(l).checks?.[i]===true);
+ const total=part==='theory'?group.length:group.reduce((n,l)=>n+l.mastery.length,0);
+ const done=part==='theory'?group.filter(complete).length:group.reduce((n,l)=>n+l.mastery.filter((_,i)=>get(l).checks?.[i]===true).length,0);
+ const percent=total?Math.round(done/total*100):0;
+ const last=group.find(l=>l.code===state.dashboardResume?.[track.id]?.[part]);
+ const next=(last&&!complete(last)?last:null)||group.find(l=>!complete(l));
+ return {done,total,percent,next,last};
+}
+function dashboardGauge(track,group,part){
+ const m=dashboardMeasure(group,part,track),title=part==='theory'?'Theorie':'Praktijk',unit=part==='theory'?'quizzen':'criteria';
+ const href=m.next?'#lesson/'+m.next.code+'/'+(part==='theory'?'overview':'practice'):'';
+ return `<div class="dash-part ${part}">
+ <h3>${title}</h3>
+ <div class="dash-reading" role="progressbar" aria-label="${e(track.name)} ${title.toLowerCase()}: ${m.done} van ${m.total} ${unit}" aria-valuenow="${m.percent}" aria-valuemin="0" aria-valuemax="100">
+   <div class="dash-gauge" style="--sweep:${m.percent*1.8}deg" aria-hidden="true"><div class="dash-dial"></div></div>
+   <div class="dash-value"><strong>${m.percent}%</strong><small>${m.done}/${m.total} ${unit}</small></div>
+ </div>
+ ${m.next?`<a class="dash-resume" href="${e(href)}"><span>Verder · les ${e(m.next.code)}</span><strong>${e(m.next.title)}</strong></a>`:'<div class="dash-done"><strong>Afgerond</strong><span>Alle onderdelen voltooid</span></div>'}
+ </div>`;
 }
 function renderHome(){
- const next=nextLesson(), count=mastered(), points=lessons.filter(l=>activeIssue(l));
- const label=activeIssue(next)?'Aanbevolen · jullie oefenpunt':count===lessons.length?'Aanbevolen herhaling':'Aanbevolen volgende les';
- main.innerHTML=`<div class="today-dashboard">
- <h1>Vandaag samen dansen</h1>
- <section class="today-next card" aria-labelledby="today-next-title">
-   <p class="today-kicker">${e(label)}</p>
-   <h2 id="today-next-title">${e(next.code)} – ${e(next.title)}</h2>
-   <p class="today-meta">${next.minutes} minuten · ${e(phaseFor(next).style)} · ${e(statusText[get(next).status]||'Nieuw')}</p>
-   <p class="today-goal">${e(next.goal)}</p>
-   ${link('Verder met deze les','#lesson/'+next.code,'primary')}
- </section>
- <section class="today-training card" aria-labelledby="today-training-title">
-   <h2 id="today-training-title">Hoeveel tijd hebben jullie?</h2>
-   <div class="today-times" role="group" aria-label="Oefenduur">${todayDurations.map(n=>`<button type="button" class="today-time" data-action="today-duration" data-value="${n}" aria-pressed="${n===todayDuration}"><strong>${n}</strong><span>minuten</span></button>`).join('')}</div>
-   <div class="today-start-row">${button('Start oefensessie','today-start','secondary')}${link('Meer opties','#practice','ghost')}</div>
- </section>
- <section class="today-points card" aria-labelledby="today-points-title">
-   <h2 id="today-points-title">Jullie aandachtspunten</h2>
-   ${points.length?`<div class="today-focus-list">${points.slice(0,2).map(todayFocusRow).join('')}</div>${points.length>2?`<details class="today-more"><summary>Bekijk ${points.length-2} overige oefenpunt${points.length===3?'':'en'}</summary><div class="today-focus-list">${points.slice(2).map(todayFocusRow).join('')}</div></details>`:''}`:'<p class="today-empty">Nog geen oefenpunten. Kies bij een les onder Evalueren wat jullie willen verbeteren.</p>'}
- </section>
- <section class="today-progress card" aria-labelledby="today-progress-title">
-   <div class="today-progress-head"><h2 id="today-progress-title">Jullie dansreis</h2><a href="#progress">Voortgang</a></div>
-   <div class="today-stats"><div><strong>${count}<small> / ${lessons.length}</small></strong><span>Beheerste lessen</span></div><div><strong>${state.sessions.length}</strong><span>Oefensessies</span></div></div>
-   <div class="progress-track" role="progressbar" aria-label="Beheerste lessen" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${count}"><div class="progress-fill" style="width:${100*count/lessons.length}%"></div></div>
- </section>
+ const orientation=lessons.filter(l=>l.phase===0), orientationDone=orientation.filter(l=>get(l).quiz===true&&l.mastery.every((_,i)=>get(l).checks?.[i]===true)).length;
+ main.innerHTML=`<div class="dance-dashboard">
+ <div class="dash-heading"><h1>Dashboard</h1></div>
+ <div class="dash-tracks">${dashboardTracks.map(t=>{const group=lessons.filter(l=>t.phases.includes(l.phase));return `<section class="card dash-track" aria-labelledby="dash-${t.id}"><h2 id="dash-${t.id}">${e(t.name)}</h2><div class="dash-pair">${dashboardGauge(t,group,'theory')}${dashboardGauge(t,group,'practice')}</div></section>`}).join('')}</div>
+ <div class="dash-footer"><a href="#learn/0">Oriëntatie · ${orientationDone}/${orientation.length} afgerond</a></div>
+ <details class="dash-explanation"><summary>Hoe wordt voortgang berekend?</summary><p>Theorie: correct beantwoorde quizzen. Praktijk: afgevinkte beheerscriteria. Verder verwijst naar de laatst geopende, nog niet afgeronde les in dit onderdeel, of de eerste open les als er nog geen positie bekend is.</p></details>
  </div>`;
 }
 function renderLearn(filter){
@@ -80,9 +91,11 @@ function lessonGroups(match){
  return phases.map(p=>{const group=lessons.filter(l=>l.phase===p.id&&match(l));return group.length?`<section class="card"><div class="section-head"><h2>${e(p.name)}</h2><span class="muted">${group.length} lessen</span></div><div class="lesson-list">${group.map(lessonRow).join('')}</div></section>`:'';}).join('')||'<p class="empty">Geen passende lessen gevonden.</p>';
 }
 function setStatus(l,status){const cur=get(l);state.lesson[l.code]={...cur,status,updatedAt:new Date().toISOString()};save();}
-function renderLesson(l){
+function renderLesson(l,requestedTab){
  if(!l){main.innerHTML=header('Les niet gevonden')+link('Terug naar lessen','#learn');return;}
  if(selectedLesson!==l.code){selectedLesson=l.code;selectedTab='overview';selectedQuiz=null;quizFeedback='';visualStep=0;state.last=l.code;save();}
+ if(['overview','roles','practice','check'].includes(requestedTab))selectedTab=requestedTab;
+ rememberDashboardPosition(l,selectedTab);
  const s=get(l), p=phaseFor(l), idx=lessons.indexOf(l);
  const tabs=[['overview','Begrijpen'],['roles','Jullie rollen'],['practice','Oefenen'],['check','Evalueren']];
  let content='';
@@ -226,11 +239,11 @@ function renderSettings(){
  main.innerHTML=header('Instellingen','De ontwikkelversie is gescheiden van jullie oorspronkelijke app.')+card('Perspectief',roleSwitch())+card('Gegevens',`<p>Deze preview bewaart gegevens alleen in deze browser onder een aparte sleutel. Er is nog geen cloudsync of login. Er wordt niets uit versie 1 gelezen, gewist of overschreven.</p>${button('Exporteer lokale voortgang','export','secondary')}<p class="muted">${storageAvailable?'Lokale opslag is beschikbaar.':'Lokale opslag kon niet worden gelezen of geschreven.'}</p>`);
 }
 function render(){
- const path=location.hash.slice(1)||'home', [page,param]=path.split('/');
+ const path=location.hash.slice(1)||'home', [page,param,tab]=path.split('/');
  if(page!=='session')stopTimer();
  if(page!=='metronome')stopBeat();
  document.querySelectorAll('.nav-button').forEach(a=>{let key=a.getAttribute('href').slice(1);const active=key===page||key==='learn'&&page==='lesson'||key==='practice'&&['session','metronome'].includes(page);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- if(page==='home')renderHome();else if(page==='learn')renderLearn(param||'all');else if(page==='lesson')renderLesson(byCode(param));else if(page==='practice')renderPractice();else if(page==='session')renderSession();else if(page==='metronome')renderMetronome();else if(page==='theory')renderTheory();else if(page==='progress')renderProgress();else if(page==='settings')renderSettings();else renderHome();
+ if(page==='home')renderHome();else if(page==='learn')renderLearn(param||'all');else if(page==='lesson')renderLesson(byCode(param),tab);else if(page==='practice')renderPractice();else if(page==='session')renderSession();else if(page==='metronome')renderMetronome();else if(page==='theory')renderTheory();else if(page==='progress')renderProgress();else if(page==='settings')renderSettings();else renderHome();
 }
 function rerenderLesson(){if(selectedLesson)renderLesson(byCode(selectedLesson));}
 document.addEventListener('click',ev=>{
@@ -238,7 +251,7 @@ document.addEventListener('click',ev=>{
  const action=btn.dataset.action,v=btn.dataset.value,l=byCode(selectedLesson);
  if(action==='settings'){go('settings');return;}
  if(action==='role'){state.role=v;save();render();return;}
- if(action==='lesson-tab'){selectedTab=v;rerenderLesson();return;}
+ if(action==='lesson-tab'&&l){selectedTab=v;go('lesson/'+l.code+'/'+v);rerenderLesson();return;}
  if(action==='visual-step'&&l){const m=visualModels[visualByLesson[l.code]],i=Number(v);if(m&&Number.isInteger(i)&&i>=0&&i<m.states.length){visualStep=i;rerenderLesson();document.querySelector('[data-action="visual-step"][data-value="'+i+'"]')?.focus();}return;}
  if(action==='choose-focus'&&l){const i=Number(v);if(Number.isInteger(i)&&l.coach?.issues[i]){const s=get(l);state.lesson[l.code]={...s,focus:i,status:s.status==='new'?'practicing':s.status};save();rerenderLesson();notify('Oefenpunt bewaard voor jullie volgende sessie.');}return;}
  if(action==='clear-focus'&&l){const s=get(l);delete s.focus;state.lesson[l.code]=s;save();rerenderLesson();notify('Oefenpunt afgesloten.');return;}
@@ -246,10 +259,6 @@ document.addEventListener('click',ev=>{
  if(action==='quiz'&&l){selectedQuiz=Number(v);const correct=selectedQuiz===l.quiz.answer;quizFeedback=correct?'Goed! Pas het principe nu toe in de dans.':'Nog niet. Lees de theorie en probeer opnieuw.';if(correct){state.lesson[l.code]={...get(l),quiz:true};save();}rerenderLesson();return;}
  if(action==='status'&&l){const s=get(l);if(v==='mastered'&&(!s.quiz||!l.mastery.every((_,i)=>s.checks?.[i]))){notify('Vink eerst alle beheerscriteria af en beantwoord de theorievraag goed.');return;}setStatus(l,v);rerenderLesson();notify('Lesstatus bewaard');return;}
  if(action==='save-note'&&l){state.lesson[l.code]={...get(l),note:document.querySelector('#lesson-note').value};save();notify('Notitie bewaard');return;}
- if(action==='today-duration'){
-   const n=Number(v);if(todayDurations.includes(n)){todayDuration=n;document.querySelectorAll('[data-action="today-duration"]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.value)===n)));}return;
- }
- if(action==='today-start'){startSession(buildSession(todayDuration,'all'));return;}
  if(action==='start-session'){startSession(buildSession(state.duration,state.style));return;}
  if(action==='lesson-session'&&l){if(get(l).status==='new')setStatus(l,'practicing');startSession(l.practice.map((p,i)=>{const m=p.match(/^(\d+)\s*min:\s*(.*)$/i);return {title:l.title+' · stap '+(i+1),minutes:Number(m[1]),desc:m[2]+(i===0&&activeIssue(l)?' Oefenpunt voor deze sessie: '+activeIssue(l).fix:''),code:l.code};}));return;}
  if(action==='toggle-timer'){toggleTimer();return;}
