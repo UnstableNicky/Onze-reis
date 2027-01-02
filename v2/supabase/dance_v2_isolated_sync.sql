@@ -1,0 +1,11 @@
+create table public.dance_v2_members (user_id uuid primary key references auth.users(id) on delete cascade, profile text not null unique check(profile in ('nicky','linda')));
+alter table public.dance_v2_members enable row level security;
+revoke all on public.dance_v2_members from anon, authenticated;
+grant select on public.dance_v2_members to authenticated;
+create policy "v2 member own identity" on public.dance_v2_members for select to authenticated using (user_id=(select auth.uid()));
+create table public.dance_v2_snapshots (profile text not null check(profile in ('together','nicky','linda')), revision integer not null check(revision>0), progress jsonb not null check(jsonb_typeof(progress)='object' and octet_length(progress::text)<=5242880), created_by uuid not null default auth.uid() references auth.users(id), created_at timestamptz not null default now(), primary key(profile,revision));
+alter table public.dance_v2_snapshots enable row level security;
+revoke all on public.dance_v2_snapshots from anon, authenticated;
+grant select,insert on public.dance_v2_snapshots to authenticated;
+create policy "v2 read own or shared" on public.dance_v2_snapshots for select to authenticated using (exists(select 1 from public.dance_v2_members m where m.user_id=(select auth.uid()) and (dance_v2_snapshots.profile='together' or m.profile=dance_v2_snapshots.profile)));
+create policy "v2 append own or shared" on public.dance_v2_snapshots for insert to authenticated with check (created_by=(select auth.uid()) and exists(select 1 from public.dance_v2_members m where m.user_id=(select auth.uid()) and (dance_v2_snapshots.profile='together' or m.profile=dance_v2_snapshots.profile)));
