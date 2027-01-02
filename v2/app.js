@@ -37,15 +37,39 @@ function lessonRow(l){
 }
 const mastered=()=>lessons.filter(l=>get(l).status==='mastered').length;
 function nextLesson(){return lessons.find(l=>activeIssue(l))||lessons.find(l=>get(l).status==='practicing')||lessons.find(l=>get(l).status==='new')||lessons[0];}
-function recentReview(){return lessons.filter(l=>get(l).status==='mastered').sort((a,b)=>String(get(a).updatedAt).localeCompare(String(get(b).updatedAt)))[0];}
+const todayDurations=[10,20,30];
+let todayDuration=todayDurations.includes(state.duration)?state.duration:20;
+function todayFocusRow(l){
+ const issue=activeIssue(l);
+ return `<a class="today-focus-row" href="#lesson/${e(l.code)}"><span><strong>${e(issue.symptom)}</strong><small>Les ${e(l.code)} · ${e(l.title)}</small></span><span class="today-chevron" aria-hidden="true">›</span></a>`;
+}
 function renderHome(){
- const next=nextLesson(), count=mastered(), recent=recentReview();
- main.innerHTML=`<section class="hero"><div class="hero-copy"><span class="eyebrow">Jullie danscoach</span><h1>Vandaag samen dansen.</h1><p>Leer de techniek, voel de connectie en dans op jullie eigen tempo.</p><div class="split">${link('Ga verder', '#lesson/'+next.code,'primary')}${link('Start oefensessie','#practice','secondary')}</div></div><div class="hero-art"><img src="../icon-512.png" alt="Dansend paar" width="220" height="220"></div></section>
- <div class="section-head"><h2>Jullie volgende stap</h2>${link('Alle lessen','#learn','ghost')}</div>
- <section class="card">${pill(phaseFor(next).style)}<h2>${e(next.title)}</h2><p>${e(next.goal)}</p><p class="muted">${next.minutes} minuten · theorie en praktijk</p>${activeIssue(next)?`<div class="coach-cue"><strong>Jullie oefenpunt</strong><p>${e(activeIssue(next).fix)}</p></div>`:''}${link('Open les','#lesson/'+next.code,'primary')}</section>
- <div class="grid grid-2"><section class="card"><div class="stat">${count}<small> / ${lessons.length}</small></div><h3>Beheerste lessen</h3><div class="progress-track"><div class="progress-fill" style="width:${100*count/lessons.length}%"></div></div>${link('Bekijk voortgang','#progress','ghost')}</section><section class="card"><div class="stat">${state.sessions.length}</div><h3>Oefensessies</h3><p class="muted">${recent?'Herhaal: '+e(recent.title):'Jullie eerste sessie begint hier.'}</p>${link('Oefen samen','#practice','ghost')}</section></div>
- <div class="section-head"><h2>De danssporen</h2></div><div class="grid grid-2">${phases.map(p=>`<a class="card track-card" href="#learn/${p.id}"><span class="eyebrow">${e(p.style)}</span><h3>${e(p.name)}</h3><small>${lessons.filter(l=>l.phase===p.id&&get(l).status==='mastered').length} / ${lessons.filter(l=>l.phase===p.id).length} beheerst</small></a>`).join('')}</div>
- <p class="notice">Deze ontwikkelversie gebruikt aparte lokale opslag. Jullie oorspronkelijke app en cloudgegevens blijven ongewijzigd.</p>`;
+ const next=nextLesson(), count=mastered(), points=lessons.filter(l=>activeIssue(l));
+ const label=activeIssue(next)?'Aanbevolen · jullie oefenpunt':count===lessons.length?'Aanbevolen herhaling':'Aanbevolen volgende les';
+ main.innerHTML=`<div class="today-dashboard">
+ <h1>Vandaag samen dansen</h1>
+ <section class="today-next card" aria-labelledby="today-next-title">
+   <p class="today-kicker">${e(label)}</p>
+   <h2 id="today-next-title">${e(next.code)} – ${e(next.title)}</h2>
+   <p class="today-meta">${next.minutes} minuten · ${e(phaseFor(next).style)} · ${e(statusText[get(next).status]||'Nieuw')}</p>
+   <p class="today-goal">${e(next.goal)}</p>
+   ${link('Verder met deze les','#lesson/'+next.code,'primary')}
+ </section>
+ <section class="today-training card" aria-labelledby="today-training-title">
+   <h2 id="today-training-title">Hoeveel tijd hebben jullie?</h2>
+   <div class="today-times" role="group" aria-label="Oefenduur">${todayDurations.map(n=>`<button type="button" class="today-time" data-action="today-duration" data-value="${n}" aria-pressed="${n===todayDuration}"><strong>${n}</strong><span>minuten</span></button>`).join('')}</div>
+   <div class="today-start-row">${button('Start oefensessie','today-start','secondary')}${link('Meer opties','#practice','ghost')}</div>
+ </section>
+ <section class="today-points card" aria-labelledby="today-points-title">
+   <h2 id="today-points-title">Jullie aandachtspunten</h2>
+   ${points.length?`<div class="today-focus-list">${points.slice(0,2).map(todayFocusRow).join('')}</div>${points.length>2?`<details class="today-more"><summary>Bekijk ${points.length-2} overige oefenpunt${points.length===3?'':'en'}</summary><div class="today-focus-list">${points.slice(2).map(todayFocusRow).join('')}</div></details>`:''}`:'<p class="today-empty">Nog geen oefenpunten. Kies bij een les onder Evalueren wat jullie willen verbeteren.</p>'}
+ </section>
+ <section class="today-progress card" aria-labelledby="today-progress-title">
+   <div class="today-progress-head"><h2 id="today-progress-title">Jullie dansreis</h2><a href="#progress">Voortgang</a></div>
+   <div class="today-stats"><div><strong>${count}<small> / ${lessons.length}</small></strong><span>Beheerste lessen</span></div><div><strong>${state.sessions.length}</strong><span>Oefensessies</span></div></div>
+   <div class="progress-track" role="progressbar" aria-label="Beheerste lessen" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${count}"><div class="progress-fill" style="width:${100*count/lessons.length}%"></div></div>
+ </section>
+ </div>`;
 }
 function renderLearn(filter){
  currentFilter=filter==='all'||phases.some(p=>String(p.id)===filter)?filter:'all';
@@ -222,6 +246,10 @@ document.addEventListener('click',ev=>{
  if(action==='quiz'&&l){selectedQuiz=Number(v);const correct=selectedQuiz===l.quiz.answer;quizFeedback=correct?'Goed! Pas het principe nu toe in de dans.':'Nog niet. Lees de theorie en probeer opnieuw.';if(correct){state.lesson[l.code]={...get(l),quiz:true};save();}rerenderLesson();return;}
  if(action==='status'&&l){const s=get(l);if(v==='mastered'&&(!s.quiz||!l.mastery.every((_,i)=>s.checks?.[i]))){notify('Vink eerst alle beheerscriteria af en beantwoord de theorievraag goed.');return;}setStatus(l,v);rerenderLesson();notify('Lesstatus bewaard');return;}
  if(action==='save-note'&&l){state.lesson[l.code]={...get(l),note:document.querySelector('#lesson-note').value};save();notify('Notitie bewaard');return;}
+ if(action==='today-duration'){
+   const n=Number(v);if(todayDurations.includes(n)){todayDuration=n;document.querySelectorAll('[data-action="today-duration"]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.value)===n)));}return;
+ }
+ if(action==='today-start'){startSession(buildSession(todayDuration,'all'));return;}
  if(action==='start-session'){startSession(buildSession(state.duration,state.style));return;}
  if(action==='lesson-session'&&l){if(get(l).status==='new')setStatus(l,'practicing');startSession(l.practice.map((p,i)=>{const m=p.match(/^(\d+)\s*min:\s*(.*)$/i);return {title:l.title+' · stap '+(i+1),minutes:Number(m[1]),desc:m[2]+(i===0&&activeIssue(l)?' Oefenpunt voor deze sessie: '+activeIssue(l).fix:''),code:l.code};}));return;}
  if(action==='toggle-timer'){toggleTimer();return;}
