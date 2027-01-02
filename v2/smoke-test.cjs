@@ -63,7 +63,16 @@ async function main(){
     page.on('pageerror',err=>errors.push(err.message));
     page.on('response',resp=>{if(resp.url().startsWith(base) && resp.status()>=400) errors.push('HTTP '+resp.status()+' '+resp.url());});
     await page.goto(base);
-    await page.getByRole('heading',{name:'Vandaag samen dansen.',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Vandaag samen dansen',exact:true}).waitFor();
+    assert.equal(await page.locator('[data-action="today-duration"]').count(),3);
+    await page.locator('[data-action="today-duration"][data-value="30"]').click();
+    assert.equal(await page.locator('[data-action="today-duration"][data-value="30"]').getAttribute('aria-pressed'),'true');
+    await page.locator('[data-action="today-start"]').click();
+    await page.locator('#timer-display').waitFor();
+    assert.equal(await page.locator('#timer-display').innerText(),'05:00');
+    await page.locator('[data-action="stop-session"]').click();
+    await page.locator('.bottom-nav a[href="#home"]').click();
+    await page.getByRole('heading',{name:'Vandaag samen dansen',exact:true}).waitFor();
     await page.evaluate(o=>Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v)),original);
     await noOverflow(page,name+' dashboard');
     pass(name+' dashboard renders with no horizontal overflow');
