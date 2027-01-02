@@ -1,5 +1,5 @@
 // Cache only the application shell. Never cache auth, user API responses or OAuth routes.
-const CACHE='dansreis-v2-shell-20270102-1';
+const CACHE='dansreis-v2-shell-20270102-2';
 const ASSETS=['./index.html','./app.js','./sync.js','./supabase-v2.js','./curriculum.js','./styles.css','../icon-192.png','../icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
