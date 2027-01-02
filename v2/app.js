@@ -2,7 +2,7 @@ import {phases, lessons} from './curriculum.js';
 
 const KEY='onze-dansreis-v2-preview';
 const validStatuses=['new','practicing','mastered'];
-const defaults=()=>({version:1,role:'together',last:null,lesson:{},sessions:[],duration:20,style:'all'});
+const defaults=()=>({version:1,role:'together',last:null,lesson:{},sessions:[],duration:20,style:'all',theme:'system',textSize:'normal',bpm:90});
 let storageAvailable=true;
 function readState(){
   try{
@@ -12,6 +12,19 @@ function readState(){
   }catch{storageAvailable=false;return defaults();}
 }
 let state=readState();
+const themes=[['system','Systeem'],['light','Licht'],['dark','Donker']];
+const textSizes=[['normal','Standaard'],['large','Groter']];
+const durations=[10,15,20,30,45];
+const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+function applyAppearance(){
+ const theme=themes.some(([id])=>id===state.theme)?state.theme:'system';
+ const dark=theme==='dark'||theme==='system'&&systemTheme.matches;
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.documentElement.dataset.textSize=state.textSize==='large'?'large':'normal';
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#191219':'#fbf7f4');
+}
+systemTheme.addEventListener?.('change',applyAppearance);
+applyAppearance();
 const main=document.querySelector('#main');
 const toast=document.querySelector('#toast');
 let toastTimer;
@@ -29,7 +42,7 @@ const header=(title,desc='')=>`<div class="section-head"><div><h1>${e(title)}</h
 const card=(title,body)=>`<section class="card"><h2>${e(title)}</h2>${body}</section>`;
 function go(path){location.hash=path;}
 let currentFilter='all', learnQuery='', theoryQuery='', selectedTab='overview', selectedQuiz=null, quizFeedback='', selectedLesson=null;
-let session=null, timerInterval=null, beatInterval=null, beat=0, bpm=90;
+let session=null, timerInterval=null, beatInterval=null, beat=0, bpm=Number.isInteger(state.bpm)&&state.bpm>=50&&state.bpm<=140?state.bpm:90;
 const roles=[['together','Samen'],['nicky','Nicky · leiden'],['linda','Linda · volgen']];
 const roleSwitch=()=>`<div class="role-switch" role="group" aria-label="Perspectief">${roles.map(([id,label])=>`<button type="button" class="tab" data-action="role" data-value="${id}" aria-pressed="${state.role===id}">${label}</button>`).join('')}</div>`;
 function lessonRow(l){
@@ -235,11 +248,65 @@ function renderProgress(){
  const fav=lessons.filter(l=>get(l).favorite), learned=lessons.filter(l=>get(l).status==='mastered');
  main.innerHTML=header('Jullie voortgang','Lokaal in deze ontwikkelversie.')+`<div class="grid grid-3">${statuses.map(x=>`<section class="card"><div class="stat">${x.n}</div><h3>${statusText[x.status]}</h3></section>`).join('')}</div>`+card('Voortgang per dansspoor',phases.map(p=>{const group=lessons.filter(l=>l.phase===p.id), n=group.filter(l=>get(l).status==='mastered').length;return `<div class="progress-row"><div class="split"><strong>${e(p.name)}</strong><span>${n}/${group.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${100*n/group.length}%"></div></div></div>`;}).join(''))+card('Favorieten & repertoire',fav.length||learned.length?[...new Set([...learned,...fav])].map(lessonRow).join(''):'<p class="empty">Markeer een les als favoriet of beheerst om je repertoire op te bouwen.</p>')+card('Oefendagboek',state.sessions.length?state.sessions.map(s=>`<div class="lesson-row"><span><strong>${e(new Date(s.date).toLocaleDateString('nl-NL'))}</strong><small>${e(s.titles.join(' · '))}</small></span><span>${s.minutes} min gepland</span></div>`).join(''):'<p class="empty">Nog geen afgeronde sessies.</p>');
 }
+let pendingDataAction=null;
+const settingsOptions=(items,value,action,label)=>`<div class="settings-options" role="group" aria-label="${e(label)}">${items.map(([id,text])=>`<button type="button" class="button ghost" data-action="${action}" data-value="${e(id)}" aria-pressed="${id===value}">${e(text)}</button>`).join('')}</div>`;
+const isRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+function parseProgressBackup(raw){
+ if(!isRecord(raw)||raw.version!==1||!isRecord(raw.lesson)||!Array.isArray(raw.sessions))throw Error('Geen geldige Onze Dansreis 2.0-back-up.');
+ const lesson={};
+ for(const [code,x] of Object.entries(raw.lesson)){
+  const l=byCode(code);
+  if(!l||!isRecord(x))throw Error('Onbekende of ongeldige les in de back-up.');
+  const s={};
+  if(x.status!==undefined){if(!validStatuses.includes(x.status))throw Error('Ongeldige lesstatus.');s.status=x.status;}
+  for(const field of ['favorite','quiz'])if(x[field]!==undefined){if(typeof x[field]!=='boolean')throw Error('Ongeldige lesvoortgang.');s[field]=x[field];}
+  if(x.note!==undefined){if(typeof x.note!=='string')throw Error('Ongeldige notitie.');s.note=x.note;}
+  if(x.updatedAt!==undefined){if(x.updatedAt!==null&&(typeof x.updatedAt!=='string'||!Number.isFinite(Date.parse(x.updatedAt))))throw Error('Ongeldige datum.');s.updatedAt=x.updatedAt;}
+  if(x.checks!==undefined){if(!isRecord(x.checks))throw Error('Ongeldige criteria.');s.checks={};for(const [i,v] of Object.entries(x.checks)){if(!/^\d+$/.test(i)||!l.mastery[Number(i)]||typeof v!=='boolean')throw Error('Ongeldig beheerscriterium.');s.checks[i]=v;}}
+  if(x.focus!==undefined&&x.focus!==null){if(!Number.isInteger(x.focus)||!l.coach?.issues[x.focus])throw Error('Ongeldig oefenpunt.');s.focus=x.focus;}
+  if(s.status==='mastered'&&(!s.quiz||!l.mastery.every((_,i)=>s.checks?.[i]===true)))throw Error('Inconsistente beheersstatus in de back-up.');
+  lesson[code]=s;
+ }
+ const sessions=raw.sessions.map(x=>{
+  if(!isRecord(x)||typeof x.date!=='string'||!Number.isFinite(Date.parse(x.date))||!Number.isInteger(x.minutes)||x.minutes<1||x.minutes>180||x.completed!==true||!Array.isArray(x.titles)||x.titles.some(t=>typeof t!=='string'))throw Error('Ongeldige oefensessie.');
+  return {date:x.date,minutes:x.minutes,completed:true,titles:x.titles};
+ });
+ const dashboardResume={};
+ if(raw.dashboardResume!==undefined){
+  if(!isRecord(raw.dashboardResume))throw Error('Ongeldige hervatposities.');
+  for(const [id,parts] of Object.entries(raw.dashboardResume)){
+   const t=dashboardTracks.find(t=>t.id===id);if(!t||!isRecord(parts))throw Error('Onbekende dans in hervatposities.');
+   dashboardResume[id]={};
+   for(const part of ['theory','practice'])if(parts[part]!==undefined){const l=byCode(parts[part]);if(!l||!t.phases.includes(l.phase))throw Error('Ongeldige hervatpositie.');dashboardResume[id][part]=l.code;}
+  }
+ }
+ if(raw.last!==undefined&&raw.last!==null&&!byCode(raw.last))throw Error('Ongeldige laatste les.');
+ return {lesson,sessions,dashboardResume,last:raw.last??null};
+}
+function commitProgress(progress){
+ const next={...state,...progress};
+ try{localStorage.setItem(KEY,JSON.stringify(next));}
+ catch{storageAvailable=false;notify('Kon de voortgang niet opslaan. Er is niets gewijzigd.');return false;}
+ storageAvailable=true;state=next;stopTimer();stopBeat();session=null;selectedLesson=null;selectedQuiz=null;quizFeedback='';selectedTab='overview';visualStep=0;return true;
+}
+function confirmDataHtml(){
+ if(!pendingDataAction)return '';
+ const reset=pendingDataAction.kind==='reset',word=reset?'RESET':'HERSTEL';
+ const detail=reset?'Alle lesresultaten, notities, favorieten, oefenpunten, hervatposities en het oefendagboek van deze preview worden verwijderd. Thema en oefenvoorkeuren blijven bewaard. Exporteer eerst een back-up als je later wilt kunnen herstellen.':`Deze back-up bevat gegevens van ${Object.keys(pendingDataAction.progress.lesson).length} lessen en ${pendingDataAction.progress.sessions.length} oefensessies. Jullie huidige lokale voortgang wordt vervangen; instellingen blijven behouden.`;
+ return `<section class="settings-confirm" aria-labelledby="confirm-title"><h3 id="confirm-title">${reset?'Voortgang definitief resetten?':'Voortgang vervangen?'}</h3><p>${e(detail)}</p><label for="confirm-progress-word">Typ <strong>${word}</strong> om te bevestigen.</label><input id="confirm-progress-word" type="text" autocomplete="off" spellcheck="false"><div class="settings-actions">${button('Annuleren','cancel-data','ghost')}${button(reset?'Definitief resetten':'Back-up herstellen','confirm-data','danger','disabled')}</div></section>`;
+}
 function renderSettings(){
- main.innerHTML=header('Instellingen','De ontwikkelversie is gescheiden van jullie oorspronkelijke app.')+card('Perspectief',roleSwitch())+card('Gegevens',`<p>Deze preview bewaart gegevens alleen in deze browser onder een aparte sleutel. Er is nog geen cloudsync of login. Er wordt niets uit versie 1 gelezen, gewist of overschreven.</p>${button('Exporteer lokale voortgang','export','secondary')}<p class="muted">${storageAvailable?'Lokale opslag is beschikbaar.':'Lokale opslag kon niet worden gelezen of geschreven.'}</p>`);
+ const theme=themes.some(([id])=>id===state.theme)?state.theme:'system',size=state.textSize==='large'?'large':'normal';
+ main.innerHTML=`<div class="settings-page"><h1>Instellingen</h1>
+ ${card('Weergave',`<div class="settings-option"><h3>Thema</h3>${settingsOptions(themes,theme,'set-theme','Thema')}</div><div class="settings-option"><h3>Tekstgrootte</h3>${settingsOptions(textSizes,size,'set-text-size','Tekstgrootte')}</div>`)}
+ ${card('Oefenvoorkeuren',`<div class="settings-option"><h3>Perspectief</h3>${roleSwitch()}</div><div class="settings-field-grid"><div class="field"><label for="setting-duration">Standaard oefenduur</label><select id="setting-duration">${durations.map(n=>`<option value="${n}" ${state.duration===n?'selected':''}>${n} minuten</option>`).join('')}</select></div><div class="field"><label for="setting-style">Voorkeursdansspoor</label><select id="setting-style"><option value="all" ${state.style==='all'?'selected':''}>Automatisch kiezen</option>${phases.map(p=>`<option value="${p.id}" ${String(state.style)===String(p.id)?'selected':''}>${e(p.name)}</option>`).join('')}</select></div></div><div class="settings-option"><div class="split"><label for="setting-bpm">Standaard metronoomtempo</label><strong><span id="setting-bpm-value">${bpm}</span> BPM</strong></div><input id="setting-bpm" type="range" min="50" max="140" step="1" value="${bpm}"></div>`)}
+ ${card('Back-up en gegevens',`<p>Jullie voortgang staat lokaal op dit apparaat. Er is nog geen cloudsync; de oorspronkelijke app en database worden niet gewijzigd.</p><div class="settings-actions">${button('Exporteer voortgang','export','secondary')}<label class="button ghost backup-file-label" for="backup-file">Importeer back-up</label><input id="backup-file" class="visually-hidden" type="file" accept=".json,application/json"></div><p class="muted">${storageAvailable?'Lokale opslag is beschikbaar.':'Lokale opslag kon niet worden gelezen of geschreven.'}</p>${pendingDataAction?.kind==='restore'?confirmDataHtml():''}`)}
+ ${card('Opnieuw beginnen',`<p>Verwijder jullie voortgang en begin de cursus opnieuw. Instellingen blijven behouden.</p>${button('Reset voortgang','request-reset','danger')}${pendingDataAction?.kind==='reset'?confirmDataHtml():''}`)}
+ </div>`;
 }
 function render(){
  const path=location.hash.slice(1)||'home', [page,param,tab]=path.split('/');
+ if(page!=='settings')pendingDataAction=null;
  if(page!=='session')stopTimer();
  if(page!=='metronome')stopBeat();
  document.querySelectorAll('.nav-button').forEach(a=>{let key=a.getAttribute('href').slice(1);const active=key===page||key==='learn'&&page==='lesson'||key==='practice'&&['session','metronome'].includes(page);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -251,6 +318,16 @@ document.addEventListener('click',ev=>{
  const action=btn.dataset.action,v=btn.dataset.value,l=byCode(selectedLesson);
  if(action==='settings'){go('settings');return;}
  if(action==='role'){state.role=v;save();render();return;}
+ if(action==='set-theme'&&themes.some(([id])=>id===v)){state.theme=v;save();applyAppearance();renderSettings();document.querySelector('[data-action="set-theme"][data-value="'+v+'"]')?.focus();return;}
+ if(action==='set-text-size'&&textSizes.some(([id])=>id===v)){state.textSize=v;save();applyAppearance();renderSettings();document.querySelector('[data-action="set-text-size"][data-value="'+v+'"]')?.focus();return;}
+ if(action==='request-reset'){pendingDataAction={kind:'reset'};renderSettings();document.querySelector('#confirm-progress-word')?.focus();return;}
+ if(action==='cancel-data'){pendingDataAction=null;renderSettings();return;}
+ if(action==='confirm-data'&&pendingDataAction){
+  const reset=pendingDataAction.kind==='reset',word=reset?'RESET':'HERSTEL';
+  if(document.querySelector('#confirm-progress-word')?.value.trim()!==word)return;
+  const progress=reset?{lesson:{},sessions:[],dashboardResume:{},last:null}:pendingDataAction.progress;
+  if(commitProgress(progress)){pendingDataAction=null;renderSettings();notify(reset?'Voortgang gereset.':'Back-up hersteld.');}return;
+ }
  if(action==='lesson-tab'&&l){selectedTab=v;go('lesson/'+l.code+'/'+v);rerenderLesson();return;}
  if(action==='visual-step'&&l){const m=visualModels[visualByLesson[l.code]],i=Number(v);if(m&&Number.isInteger(i)&&i>=0&&i<m.states.length){visualStep=i;rerenderLesson();document.querySelector('[data-action="visual-step"][data-value="'+i+'"]')?.focus();}return;}
  if(action==='choose-focus'&&l){const i=Number(v);if(Number.isInteger(i)&&l.coach?.issues[i]){const s=get(l);state.lesson[l.code]={...s,focus:i,status:s.status==='new'?'practicing':s.status};save();rerenderLesson();notify('Oefenpunt bewaard voor jullie volgende sessie.');}return;}
@@ -267,14 +344,25 @@ document.addEventListener('click',ev=>{
  if(action==='toggle-beat'){if(beatInterval!==null)stopBeat();else startBeat();renderMetronome();return;}
  if(action==='export'){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='onze-dansreis-v2-voortgang.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 });
-document.addEventListener('change',ev=>{
+document.addEventListener('change',async ev=>{
  const el=ev.target,l=byCode(selectedLesson);
+ if(el.id==='setting-duration'){const n=Number(el.value);if(durations.includes(n)){state.duration=n;save();}return;}
+ if(el.id==='setting-style'){if(el.value==='all'||phases.some(p=>String(p.id)===el.value)){state.style=el.value;save();}return;}
+ if(el.id==='setting-bpm'||el.id==='bpm'){const n=Number(el.value);if(Number.isInteger(n)&&n>=50&&n<=140){bpm=n;state.bpm=n;save();}return;}
+ if(el.id==='backup-file'){
+  const file=el.files?.[0];if(!file)return;
+  try{if(file.size>5*1024*1024)throw Error('Back-up is groter dan 5 MB.');const progress=parseProgressBackup(JSON.parse(await file.text()));if(location.hash!=='#settings')return;pendingDataAction={kind:'restore',progress};renderSettings();document.querySelector('#confirm-progress-word')?.focus();}
+  catch(err){if(location.hash!=='#settings')return;pendingDataAction=null;renderSettings();notify('Back-up niet geladen: '+(err instanceof SyntaxError?'ongeldig JSON-bestand.':err.message));}return;
+ }
  if(el.matches('[data-check]')&&l){const s=get(l);state.lesson[l.code]={...s,checks:{...s.checks,[el.dataset.check]:el.checked},status:!el.checked&&s.status==='mastered'?'practicing':s.status};save();if(!el.checked&&s.status==='mastered'){rerenderLesson();notify('Les teruggezet op Oefenen omdat een beheerscriterium niet meer is afgevinkt.');}return;}
  if(el.id==='duration'){state.duration=Number(el.value);save();document.querySelector('#session-plan').innerHTML=planHtml(buildSession(state.duration,state.style));}
  if(el.id==='practice-style'){state.style=el.value;save();document.querySelector('#session-plan').innerHTML=planHtml(buildSession(state.duration,state.style));}
 });
 document.addEventListener('input',ev=>{
- const el=ev.target;if(el.id==='lesson-note'&&selectedLesson){const l=byCode(selectedLesson);state.lesson[l.code]={...get(l),note:el.value};save();}if(el.id==='lesson-search'){learnQuery=el.value;const f=currentFilter;document.querySelector('#lesson-results').innerHTML=lessonGroups(l=>(f==='all'||String(l.phase)===f)&&[l.title,l.goal,l.code,phaseFor(l).style].join(' ').toLowerCase().includes(learnQuery.toLowerCase()));}
+ const el=ev.target;
+ if(el.id==='confirm-progress-word'&&pendingDataAction){const btn=document.querySelector('[data-action="confirm-data"]');if(btn)btn.disabled=el.value.trim()!==(pendingDataAction.kind==='reset'?'RESET':'HERSTEL');return;}
+ if(el.id==='setting-bpm'){document.querySelector('#setting-bpm-value').textContent=el.value;return;}
+ if(el.id==='lesson-note' &&selectedLesson){const l=byCode(selectedLesson);state.lesson[l.code]={...get(l),note:el.value};save();}if(el.id==='lesson-search'){learnQuery=el.value;const f=currentFilter;document.querySelector('#lesson-results').innerHTML=lessonGroups(l=>(f==='all'||String(l.phase)===f)&&[l.title,l.goal,l.code,phaseFor(l).style].join(' ').toLowerCase().includes(learnQuery.toLowerCase()));}
  if(el.id==='theory-search'){theoryQuery=el.value;document.querySelector('#theory-results').innerHTML=termBody(theoryQuery);}
  if(el.id==='bpm'){bpm=Number(el.value);document.querySelector('#bpm-value').textContent=bpm;if(beatInterval!==null)startBeat();}
 });
