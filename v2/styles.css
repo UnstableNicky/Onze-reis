@@ -491,3 +491,47 @@ label { cursor: pointer }
 .loop-marker.left{left:calc(50% - min(17.5%,47.5px))}
 .loop-marker.right{left:calc(50% + min(17.5%,47.5px))}
 .pulse-cell span{overflow-wrap:anywhere;text-align:center;line-height:1.2}
+
+/* Vandaag: one clear next action, quick practice and compact progress. */
+.today-dashboard{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.today-dashboard>h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:0 0 2px;letter-spacing:-.035em}
+.today-dashboard>.card{padding:18px;border-radius:17px;margin:0;box-shadow:0 4px 16px rgba(90,43,61,.045)}
+.today-dashboard h2{font-size:1.2rem;line-height:1.3;margin:0 0 10px}
+.today-dashboard .today-next{background:var(--surface-2);border-color:#e2cbd4;padding:20px}
+.today-dashboard .today-next h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;margin:4px 0 6px}
+.today-kicker{font-size:.875rem;line-height:1.4;color:var(--claret-dark);font-weight:680;margin:0}
+.today-meta{font-size:.875rem;color:var(--muted);margin:0 0 10px}
+.today-goal{font-size:1rem;line-height:1.45;margin:0 0 14px}
+.today-next .button{width:100%;min-height:46px}
+.today-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.today-time{display:grid;justify-items:center;align-content:center;gap:2px;min-height:65px;padding:8px 3px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--claret-dark)}
+.today-time strong{font-size:1.45rem;font-weight:720;line-height:1.15;font-variant-numeric:tabular-nums}
+.today-time span{font-size:.875rem;line-height:1.25}
+.today-time:not([aria-pressed=true]):hover{background:var(--rose-pale)}
+.today-start-row{display:flex;gap:8px;align-items:center}
+.today-start-row>.button:first-child{flex:1}
+.today-start-row>.button:last-child{flex:0 0 auto}
+.today-focus-list{display:grid;gap:0}
+.today-focus-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.today-focus-row:first-child{border-top:0;padding-top:1px}
+.today-focus-row:last-child{padding-bottom:0}
+.today-focus-row small{display:block;font-size:.875rem;line-height:1.4;margin-top:3px}
+.today-focus-row strong{font-size:.95rem;line-height:1.4}
+.today-chevron{color:var(--claret);font-size:1.55rem;flex:none}
+.today-focus-row:hover strong{text-decoration:underline}
+.today-empty{color:var(--muted);font-size:.95rem;line-height:1.5;margin:0}
+.today-more{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+.today-more summary{cursor:pointer;color:var(--claret);font-size:.875rem;font-weight:650;min-height:32px}
+.today-more .today-focus-list{margin-top:12px}
+.today-progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.today-progress-head a{font-size:.875rem;font-weight:650}
+.today-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.today-stats>div{display:grid;gap:3px;min-width:0}
+.today-stats>div+div{border-left:1px solid var(--line);padding-left:16px}
+.today-stats strong{font-size:1.8rem;line-height:1;letter-spacing:-.04em;color:var(--claret);font-variant-numeric:tabular-nums}
+.today-stats small{font-size:.95rem;letter-spacing:0;font-weight:500}
+.today-stats span{font-size:.875rem;color:var(--muted)}
+.today-progress .progress-track{height:7px;margin:13px 0 0}
+body:has(.today-dashboard) .mode-indicator{display:none}
+@media(min-width:700px){.today-dashboard{grid-template-columns:1fr 1fr;gap:16px;align-items:start}.today-dashboard>h1,.today-next{grid-column:1/-1}.today-training,.today-points{align-self:stretch}.today-progress{grid-column:1/-1}.today-dashboard>.card{padding:22px}.today-next .button{width:auto;min-width:230px}}
+@media(max-width:359px){.today-dashboard>.card{padding:14px}.today-start-row .button{padding-inline:9px;font-size:.875rem}}
