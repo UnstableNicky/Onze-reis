@@ -591,3 +591,4 @@ body:has(.dance-dashboard) .mode-indicator{display:none}
 :root[data-theme="dark"] .button.danger{background:#ba4958;color:#fff;border-color:#ba4958}
 :root[data-theme="dark"] .button.danger:hover{background:#a43848;color:#fff}
 @media(prefers-reduced-motion:reduce){:root[data-theme] *{scroll-behavior:auto!important}}
+.profile-switch{display:grid;gap:.45rem;margin:0 0 .85rem}.profile-switch>span{font-size:.875rem;font-weight:650}.profile-switch .settings-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.profile-switch .button{width:100%;min-width:0}.settings-page #sync-controls{display:grid;gap:.65rem}.settings-page #sync-controls .field{margin:0}.settings-page #sync-controls .settings-confirm{margin-top:.5rem}
