@@ -36,13 +36,13 @@ function lessonRow(l){
  const s=get(l);return `<a class="lesson-row" href="#lesson/${l.code}"><span class="lesson-meta"><span class="eyebrow">${e(phaseFor(l).style)} · ${e(l.code)}</span><strong>${e(l.title)}</strong><small>${e(l.goal)}</small></span><span class="status ${s.status}">${s.favorite?'♥ ':''}${statusText[s.status]} <span aria-hidden="true">›</span></span></a>`;
 }
 const mastered=()=>lessons.filter(l=>get(l).status==='mastered').length;
-function nextLesson(){return lessons.find(l=>get(l).status==='practicing')||lessons.find(l=>get(l).status==='new')||lessons[0];}
+function nextLesson(){return lessons.find(l=>activeIssue(l))||lessons.find(l=>get(l).status==='practicing')||lessons.find(l=>get(l).status==='new')||lessons[0];}
 function recentReview(){return lessons.filter(l=>get(l).status==='mastered').sort((a,b)=>String(get(a).updatedAt).localeCompare(String(get(b).updatedAt)))[0];}
 function renderHome(){
  const next=nextLesson(), count=mastered(), recent=recentReview();
  main.innerHTML=`<section class="hero"><div class="hero-copy"><span class="eyebrow">Jullie danscoach</span><h1>Vandaag samen dansen.</h1><p>Leer de techniek, voel de connectie en dans op jullie eigen tempo.</p><div class="split">${link('Ga verder', '#lesson/'+next.code,'primary')}${link('Start oefensessie','#practice','secondary')}</div></div><div class="hero-art"><img src="../icon-512.png" alt="Dansend paar" width="220" height="220"></div></section>
  <div class="section-head"><h2>Jullie volgende stap</h2>${link('Alle lessen','#learn','ghost')}</div>
- <section class="card">${pill(phaseFor(next).style)}<h2>${e(next.title)}</h2><p>${e(next.goal)}</p><p class="muted">${next.minutes} minuten · theorie en praktijk</p>${link('Open les','#lesson/'+next.code,'primary')}</section>
+ <section class="card">${pill(phaseFor(next).style)}<h2>${e(next.title)}</h2><p>${e(next.goal)}</p><p class="muted">${next.minutes} minuten · theorie en praktijk</p>${activeIssue(next)?`<div class="coach-cue"><strong>Jullie oefenpunt</strong><p>${e(activeIssue(next).fix)}</p></div>`:''}${link('Open les','#lesson/'+next.code,'primary')}</section>
  <div class="grid grid-2"><section class="card"><div class="stat">${count}<small> / ${lessons.length}</small></div><h3>Beheerste lessen</h3><div class="progress-track"><div class="progress-fill" style="width:${100*count/lessons.length}%"></div></div>${link('Bekijk voortgang','#progress','ghost')}</section><section class="card"><div class="stat">${state.sessions.length}</div><h3>Oefensessies</h3><p class="muted">${recent?'Herhaal: '+e(recent.title):'Jullie eerste sessie begint hier.'}</p>${link('Oefen samen','#practice','ghost')}</section></div>
  <div class="section-head"><h2>De danssporen</h2></div><div class="grid grid-2">${phases.map(p=>`<a class="card track-card" href="#learn/${p.id}"><span class="eyebrow">${e(p.style)}</span><h3>${e(p.name)}</h3><small>${lessons.filter(l=>l.phase===p.id&&get(l).status==='mastered').length} / ${lessons.filter(l=>l.phase===p.id).length} beheerst</small></a>`).join('')}</div>
  <p class="notice">Deze ontwikkelversie gebruikt aparte lokale opslag. Jullie oorspronkelijke app en cloudgegevens blijven ongewijzigd.</p>`;
@@ -58,21 +58,68 @@ function lessonGroups(match){
 function setStatus(l,status){const cur=get(l);state.lesson[l.code]={...cur,status,updatedAt:new Date().toISOString()};save();}
 function renderLesson(l){
  if(!l){main.innerHTML=header('Les niet gevonden')+link('Terug naar lessen','#learn');return;}
- if(selectedLesson!==l.code){selectedLesson=l.code;selectedTab='overview';selectedQuiz=null;quizFeedback='';state.last=l.code;save();}
+ if(selectedLesson!==l.code){selectedLesson=l.code;selectedTab='overview';selectedQuiz=null;quizFeedback='';visualStep=0;state.last=l.code;save();}
  const s=get(l), p=phaseFor(l), idx=lessons.indexOf(l);
  const tabs=[['overview','Begrijpen'],['roles','Jullie rollen'],['practice','Oefenen'],['check','Evalueren']];
  let content='';
  if(selectedTab==='overview'){
-   content=card('Leerdoel',`<p>${e(l.goal)}</p>`)+card('Theorie',`<p>${e(l.theory)}</p><div class="notice"><strong>Veelgemaakte fout</strong><p>${e(l.commonMistake)}</p></div>`)+source(l);
+   content=card('Leerdoel',`<p>${e(l.goal)}</p>`)+card('Theorie',`<p>${e(l.theory)}</p>${l.coach?`<div class="coach-cue"><strong>Waarom werkt dit?</strong><p>${e(l.coach.why)}</p></div>`:''}<div class="notice"><strong>Veelgemaakte fout</strong><p>${e(l.commonMistake)}</p></div>`)+visual(l)+source(l);
  }else if(selectedTab==='roles'){
-   content=roleSwitch()+ (state.role!=='linda'?card('Nicky · leiden',`<p>${e(l.leader)}</p>`):'')+(state.role!=='nicky'?card('Linda · volgen',`<p>${e(l.follower)}</p>`):'')+card('Samen',`<p>${e(l.goal)}</p><p class="muted">Bespreek wat jullie voelen; stop of maak de beweging kleiner als deze ongemakkelijk wordt.</p>`);
+   content=roleSwitch()+ (state.role!=='linda'?card('Nicky · leiden',`<p>${e(l.leader)}</p>${l.coach?`<div class="coach-cue"><strong>Let hierop</strong><p>${e(l.coach.leaderCue)}</p></div>`:''}`):'')+(state.role!=='nicky'?card('Linda · volgen',`<p>${e(l.follower)}</p>${l.coach?`<div class="coach-cue"><strong>Let hierop</strong><p>${e(l.coach.followerCue)}</p></div>`:''}`):'')+card('Samen',`<p>${e(l.goal)}</p><p class="muted">Bespreek wat jullie voelen; stop of maak de beweging kleiner als deze ongemakkelijk wordt.</p>`);
  }else if(selectedTab==='practice'){
-   content=card('Oefenstappen',`<ol class="practice-steps">${l.practice.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${button('Oefen deze les met timer','lesson-session','primary')}`)+card('Oefenritme',`<p>Gebruik een visueel tempo als hulpmiddel, niet als vervanging voor de muziek.</p>${link('Open visuele metronoom','#metronome')}`);
+   content=focusCard(l)+visual(l)+(l.coach?card('Gerichte oefening',`<p>${e(l.coach.drill)}</p>`):'')+card('Oefenstappen',`<ol class="practice-steps">${l.practice.map(x=>`<li>${e(x)}</li>`).join('')}</ol>${button('Oefen deze les met timer','lesson-session','primary')}`)+card('Oefenritme',`<p>Gebruik een visueel tempo als hulpmiddel, niet als vervanging voor de muziek.</p>${link('Open visuele metronoom','#metronome')}`);
  }else{
-   content=card('Beheerscriteria',`<p>Vink pas af als jullie het allebei herkennen in de uitvoering.</p><div class="checklist">${l.mastery.map((x,i)=>`<label class="check-row"><input type="checkbox" data-check="${i}" ${s.checks?.[i]?'checked':''}><span>${e(x)}</span></label>`).join('')}</div>`)+quiz(l,s)+card('Jullie notitie',`<label for="lesson-note">Wat gaat goed en wat vraagt aandacht?</label><textarea id="lesson-note" rows="4" placeholder="Schrijf jullie observatie…">${e(s.note)}</textarea>${button('Bewaar notitie','save-note','secondary')}`)+card('Lesstatus',`<div class="split">${validStatuses.map(x=>`<button type="button" class="tab" data-action="status" data-value="${x}" aria-pressed="${s.status===x}">${statusText[x]}</button>`).join('')}</div><p class="muted">Beheerst wordt pas beschikbaar wanneer alle criteria zijn afgevinkt en de theorievraag klopt.</p>`);
+   content=focusCard(l)+diagnosis(l)+(l.coach?card('Klaar voor de volgende uitdaging?',`<p>${e(l.coach.progression)}</p>`):'')+card('Beheerscriteria',`<p>Vink pas af als jullie het allebei herkennen in de uitvoering.</p><div class="checklist">${l.mastery.map((x,i)=>`<label class="check-row"><input type="checkbox" data-check="${i}" ${s.checks?.[i]?'checked':''}><span>${e(x)}</span></label>`).join('')}</div>`)+quiz(l,s)+card('Jullie notitie',`<label for="lesson-note">Wat gaat goed en wat vraagt aandacht?</label><textarea id="lesson-note" rows="4" placeholder="Schrijf jullie observatie…">${e(s.note)}</textarea>${button('Bewaar notitie','save-note','secondary')}`)+card('Lesstatus',`<div class="split">${validStatuses.map(x=>`<button type="button" class="tab" data-action="status" data-value="${x}" aria-pressed="${s.status===x}">${statusText[x]}</button>`).join('')}</div><p class="muted">Beheerst wordt pas beschikbaar wanneer alle criteria zijn afgevinkt en de theorievraag klopt.</p>`);
  }
  main.innerHTML=`<a class="back-link" href="#learn/${p.id}">← ${e(p.name)}</a><section class="lesson-header"><span class="eyebrow">${e(p.style)} · Les ${e(l.code)}</span><div class="section-head"><h1>${e(l.title)}</h1><button type="button" class="button ghost" data-action="favorite" aria-pressed="${s.favorite}" aria-label="Favoriet">${s.favorite?'♥':'♡'}</button></div><p>${e(l.goal)}</p><div class="split">${pill(l.minutes+' min')}${pill(statusText[s.status])}</div></section><div class="tabs" role="group" aria-label="Lesonderdelen">${tabs.map(([id,label])=>`<button type="button" class="tab" data-action="lesson-tab" data-value="${id}" aria-pressed="${id===selectedTab}">${label}</button>`).join('')}</div><div class="lesson-content">${content}</div><div class="split">${idx>0?link('← Vorige','#lesson/'+lessons[idx-1].code,'ghost'):''}${idx<lessons.length-1?link('Volgende →','#lesson/'+lessons[idx+1].code,'ghost'):''}</div>`;
 }
+const activeIssue=l=>{
+ const i=get(l).focus;
+ return Number.isInteger(i)&&i>=0?l.coach?.issues[i]:null;
+};
+const visualModels={
+ transfer:{title:'Steunvoet en vrije voet',type:'feet',states:[['Start','L','Gewicht op links; rechts is vrij.'],['Verplaats','B','Breng het gewicht rustig naar de andere voet.'],['Eind','R','Gewicht op rechts; links is vrij.']],help:'Dit is een losse balansoefening, geen vaste Kizomba-basic.'},
+ tap:{title:'Tap tegenover transfer',type:'feet',states:[['Start','L','Links draagt het gewicht.'],['Tap','T','Rechts raakt de vloer; links blijft steunvoet.'],['Transfer','R','Pas bij een echte stap wordt rechts de steunvoet.']],help:'Controleer door de niet-belaste voet voorzichtig vrij te maken.'},
+ direction:{title:'Rechte en diagonale richting',type:'floor',states:[['Start',4,'Begin op het midden.'],['Rechtdoor',1,'Kies eerst richting zonder zijwaartse component.'],['Diagonaal',2,'Keer terug naar het midden en kies richting vooruit én zijwaarts.']],help:'Bovenaanzicht van een solopad; links/rechts zijn op het scherm, niet een voorgeschreven voet.'},
+ curve:{title:'Compact cirkelpad',type:'floor',states:[['Begin',7,'Start onderaan het oefenvlak.'],['Kleine boog',8,'Loop langs een kleine boog met losse stappen.'],['Nieuwe richting',5,'Eindig stabiel voordat jullie terugkeren naar de basis.']],help:'Schematisch solopad: geen draai op een vastgezette knie, geen exacte figuur.'},
+ contact:{title:'Verbinding zonder dwang',type:'partner',states:[['Voorbereiden','rust','Ieder draagt het eigen gewicht.'],['Uitnodigen','richting','Nicky geeft richting via een kleine eigen beweging.'],['Antwoorden','samen','Linda reageert vanuit eigen balans; Nicky past zich aan.']],help:'Schematische interactie, geen voorgeschreven handplaatsing of afstand.'},
+ timing:{title:'Dezelfde puls, andere stapfrequentie',type:'beat',states:[['Normaal','SSSS','Op elke puls één kleine transfer.'],['Half time','S·S·','Eén transfer per twee pulsen; punten zijn geen nieuwe stap.']],help:'De getallen zijn pulsen, niet de officiële telling van een dansstijl.'},
+ slow:{title:'Eén beweging verdelen over tijd',type:'beat',states:[['Normaal','SSSS','Eén transfer per puls.'],['Vertraagd','BMME','Begin op 1, beweeg geleidelijk en voltooi op 4.']],help:'Oefen deze telling zonder muziek; later kies je passende muzikale momenten.'},
+ pause:{title:'Stop en hervatten',type:'beat',states:[['Voorbereiden','SS··','Twee kleine transfers, dan bewust rust.'],['Hervatten','··SS','Blijf stabiel tijdens rust; hervat met een herkenbare uitnodiging.']],help:'De puls loopt door tijdens een pauze.'},
+ figure8:{title:'Kleine achtvorm',type:'figure8',states:[['Linkerboog','left','Verken een kleine boog naar links vanuit comfortabele gewichtsverplaatsing.'],['Midden','center','Keer soepel terug naar het midden.'],['Rechterboog','right','Verken de andere boog; houd de beweging ontspannen.']],help:'Schematisch bewegingsidee voor het bekken, geen exacte route of voorgeschreven grootte.'},
+ groove:{title:'Groove behouden tijdens variatie',type:'beat',states:[['Basis','SSSS','Houd de puls met eenvoudige gewichtsacties.'],['Versiering','STSS','Voeg een kleine onbelaste tap toe op 2; houd de puls.']],help:'Een ritmisch oefenvoorbeeld, geen vast Konpa-passenpatroon. De tap verandert de steunvoet niet.'},
+};
+const visualByLesson={'1.1':'transfer','1.2':'contact','1.3':'contact','1.5':'curve','2.1':'direction','2.2':'curve','2.3':'contact','2.4':'tap','3.1':'transfer','3.2':'contact','3.4':'pause','4.1':'transfer','4.2':'figure8','4.5':'figure8','4.3':'contact','4.4':'tap','5.1':'timing','5.2':'slow','5.3':'pause','5.5':'groove','5.6':'pause'};
+let visualStep=0;
+function visual(l){
+ const m=visualModels[visualByLesson[l.code]];if(!m)return '';
+ const i=Math.min(visualStep,m.states.length-1),[name,pattern,desc]=m.states[i];
+ let diagram='';
+ if(m.type==='feet'){
+  diagram='<div class="foot-demo" aria-hidden="true">'+['L','R'].map(f=>'<div class="foot '+(pattern===f||pattern==='B'||pattern==='T'&&f==='L'?'support':'')+(pattern==='T'&&f==='R'?' tap':'')+'">'+f+'</div>').join('')+'</div><p class="diagram-key"><span class="key-dot"></span> Draagt gewicht · lege voet = vrij</p>';
+ }else if(m.type==='floor'){
+  const origin=m===visualModels.curve?7:4;
+  diagram='<div class="floor-demo" aria-hidden="true">'+Array.from({length:9},(_,cell)=>'<span class="floor-cell '+(cell===pattern?'position ':'')+(cell===origin&&cell!==pattern?'origin':'')+'">'+(cell===pattern?'Nu':cell===origin?'Start':'')+'</span>').join('')+'</div>';
+ }else if(m.type==='figure8'){
+  diagram='<div class="figure-eight" aria-hidden="true"><div class="loop left '+(pattern==='left'?'current':'')+'"></div><div class="loop right '+(pattern==='right'?'current':'')+'"></div><div class="loop-marker '+pattern+'"></div></div><p class="diagram-key">Kleine vloeiende boog · midden · andere boog</p>';
+ }else if(m.type==='partner'){
+  diagram='<div class="partner-demo" aria-hidden="true"><div class="person leader">N</div><div class="connection '+pattern+'">'+(pattern==='richting'?'→':pattern==='samen'?'↔':'·')+'</div><div class="person follower">L</div></div><p class="diagram-key">Nicky · informatie en reactie · Linda</p>';
+ }else{
+  const labels={S:'Stap',T:'Tap','·':'Rust',B:'Begin',E:'Eind',M:'Beweeg'};
+  diagram='<div class="pulse-demo" aria-hidden="true">'+[...pattern].map((x,j)=>'<div class="pulse-cell '+(x==='·'?'rest':'')+'"><strong>'+(j+1)+'</strong><span>'+(x==='·'&&m===visualModels.timing?'Geen stap':labels[x])+'</span></div>').join('')+'</div>';
+ }
+ return card('Beweging in beeld','<div class="visual-coach"><h3>'+e(m.title)+'</h3>'+diagram+'<div class="visual-caption" aria-live="polite"><strong>'+e(name)+'</strong><p>'+e(desc)+'</p></div><div class="visual-controls" role="group" aria-label="Bewegingsstappen">'+m.states.map((s,j)=>'<button type="button" class="tab" data-action="visual-step" data-value="'+j+'" aria-pressed="'+(j===i)+'">'+e(s[0])+'</button>').join('')+'</div><p class="muted">'+e(m.help)+'</p></div>');
+}
+function focusCard(l){
+ const current=activeIssue(l);if(!current)return '';
+ return card('Jullie gekozen oefenpunt','<strong>'+e(current.symptom)+'</strong><p>'+e(current.fix)+'</p><div class="split">'+button('Oefenpunt afsluiten','clear-focus','secondary')+'</div><p class="muted">Sluit dit pas af als de correctie herhaalbaar werkt.</p>');
+}
+function diagnosis(l){
+ if(!l.coach)return '';
+ const current=activeIssue(l);
+ return card('Wat lukt nog niet?','<p>Kies wat jullie herkennen. De app onthoudt dit voor de volgende sessie.</p>'+l.coach.issues.map((x,i)=>'<details class="coach-issue" '+(current===x?'open':'')+'><summary>'+e(x.symptom)+(current===x?' <span class="focus-label">Oefenpunt</span>':'')+'</summary><div class="issue-content"><p><strong>Mogelijke oorzaak</strong><br>'+e(x.cause)+'</p><p><strong>Probeer dit</strong><br>'+e(x.fix)+'</p>'+button(current===x?'Gekozen':'Kies als oefenpunt','choose-focus','secondary','data-value="'+i+'" aria-pressed="'+(current===x)+'"')+'</div></details>').join('')+'<p class="muted">Dit zijn mogelijke oorzaken, geen diagnose op afstand.</p>');
+}
+
 function source(l){
  if(!l.sources?.length)return card('Aanvullende bronnen',`<p>${e(l.sourceNote||'Deze oefenles is zelfstandig te volgen; er is geen externe bron nodig.')}</p>`);
  return card('Aanvullende bronnen',l.sources.map(s=>`<div class="notice"><strong>${e(s.label)}</strong><p class="muted">${e(s.kind)}</p><p>${e(s.description)}</p><a class="button secondary" href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${s.videoId?'Open video ↗':'Open bron ↗'}</a></div>`).join('')+'<p class="muted">Bronnenaudit: 1 januari 2027. Webpagina’s en videobeschrijvingen gecontroleerd; video’s niet afgespeeld. Externe beschikbaarheid kan veranderen. De oefenstappen blijven in de app beschikbaar.</p>');
@@ -99,12 +146,14 @@ const termBody=(filter='')=>terms.filter(t=>t.join(' ').toLowerCase().includes(f
 function renderTheory(){main.innerHTML=header('Theorie','Begrippen die jullie direct in de praktijk kunnen gebruiken.')+`<div class="field"><label for="theory-search">Zoek een begrip</label><input type="search" id="theory-search" value="${e(theoryQuery)}" placeholder="Bijv. connectie, ritme, frame"></div><div id="theory-results" class="grid grid-2">${termBody(theoryQuery)}</div>`;}
 function candidates(style){return lessons.filter(l=>style==='all'||String(l.phase)===style);}
 function rehearsalDrill(l){
+ const issue=activeIssue(l);if(issue)return issue.fix;
+ if(l.coach?.drill)return l.coach.drill;
  const options=l.practice.filter(x=>/oefen|dans|leid|loop|herhaal|wandel/i.test(x)&&!/bekijk|analyseer|observeer|bespreek/i.test(x));
  const drill=options.find(x=>/samen|partner|volger|leider/i.test(x))||options[0]||l.practice[0];
  return drill.replace(/^\d+\s*min:\s*/i,'');
 }
 function buildSession(duration,style){
- const pool=candidates(style).length?candidates(style):lessons, focus=pool.find(l=>get(l).status==='practicing')||pool.find(l=>get(l).status==='new')||pool[0];
+ const pool=candidates(style).length?candidates(style):lessons, focus=pool.find(l=>activeIssue(l))||pool.find(l=>get(l).status==='practicing')||pool.find(l=>get(l).status==='new')||pool[0];
  const review=pool.filter(l=>get(l).status==='mastered'&&l!==focus).sort((a,b)=>String(get(a).updatedAt).localeCompare(String(get(b).updatedAt)))[0];
  const warm=Math.max(2,Math.round(duration*.15)), recap=Math.max(2,Math.round(duration*.25)), free=Math.max(2,Math.round(duration*.25)), core=duration-warm-recap-free;
  return [
@@ -166,12 +215,15 @@ document.addEventListener('click',ev=>{
  if(action==='settings'){go('settings');return;}
  if(action==='role'){state.role=v;save();render();return;}
  if(action==='lesson-tab'){selectedTab=v;rerenderLesson();return;}
+ if(action==='visual-step'&&l){const m=visualModels[visualByLesson[l.code]],i=Number(v);if(m&&Number.isInteger(i)&&i>=0&&i<m.states.length){visualStep=i;rerenderLesson();document.querySelector('[data-action="visual-step"][data-value="'+i+'"]')?.focus();}return;}
+ if(action==='choose-focus'&&l){const i=Number(v);if(Number.isInteger(i)&&l.coach?.issues[i]){const s=get(l);state.lesson[l.code]={...s,focus:i,status:s.status==='new'?'practicing':s.status};save();rerenderLesson();notify('Oefenpunt bewaard voor jullie volgende sessie.');}return;}
+ if(action==='clear-focus'&&l){const s=get(l);delete s.focus;state.lesson[l.code]=s;save();rerenderLesson();notify('Oefenpunt afgesloten.');return;}
  if(action==='favorite'&&l){state.lesson[l.code]={...get(l),favorite:!get(l).favorite};save();rerenderLesson();return;}
  if(action==='quiz'&&l){selectedQuiz=Number(v);const correct=selectedQuiz===l.quiz.answer;quizFeedback=correct?'Goed! Pas het principe nu toe in de dans.':'Nog niet. Lees de theorie en probeer opnieuw.';if(correct){state.lesson[l.code]={...get(l),quiz:true};save();}rerenderLesson();return;}
  if(action==='status'&&l){const s=get(l);if(v==='mastered'&&(!s.quiz||!l.mastery.every((_,i)=>s.checks?.[i]))){notify('Vink eerst alle beheerscriteria af en beantwoord de theorievraag goed.');return;}setStatus(l,v);rerenderLesson();notify('Lesstatus bewaard');return;}
  if(action==='save-note'&&l){state.lesson[l.code]={...get(l),note:document.querySelector('#lesson-note').value};save();notify('Notitie bewaard');return;}
  if(action==='start-session'){startSession(buildSession(state.duration,state.style));return;}
- if(action==='lesson-session'&&l){if(get(l).status==='new')setStatus(l,'practicing');startSession([{title:l.title,minutes:l.minutes,desc:l.practice.join(' '),code:l.code}]);return;}
+ if(action==='lesson-session'&&l){if(get(l).status==='new')setStatus(l,'practicing');startSession(l.practice.map((p,i)=>{const m=p.match(/^(\d+)\s*min:\s*(.*)$/i);return {title:l.title+' · stap '+(i+1),minutes:Number(m[1]),desc:m[2]+(i===0&&activeIssue(l)?' Oefenpunt voor deze sessie: '+activeIssue(l).fix:''),code:l.code};}));return;}
  if(action==='toggle-timer'){toggleTimer();return;}
  if(action==='next-step'){nextStep();return;}
  if(action==='stop-session'){stopTimer();session=null;go('practice');return;}
