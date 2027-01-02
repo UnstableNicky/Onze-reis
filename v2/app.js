@@ -1,17 +1,24 @@
 import {phases, lessons} from './curriculum.js';
+import {openStore,connect,PROFILE_IDS,LABELS,equal,progress} from './sync.js';
 
 const KEY='onze-dansreis-v2-preview';
 const validStatuses=['new','practicing','mastered'];
 const defaults=()=>({version:1,role:'together',last:null,lesson:{},sessions:[],duration:20,style:'all',theme:'system',textSize:'normal',bpm:90});
 let storageAvailable=true;
-function readState(){
-  try{
-    const raw=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(!raw||raw.version!==1) return defaults();
-    return {...defaults(),...raw,role:['nicky','linda','together'].includes(raw.role)?raw.role:'together',lesson:raw.lesson&&typeof raw.lesson==='object'?raw.lesson:{},sessions:Array.isArray(raw.sessions)?raw.sessions:[]};
-  }catch{storageAvailable=false;return defaults();}
+const profileStore=openStore(defaults());
+let activeProfile=profileStore.active(),state=profileStore.view(activeProfile),cloud=null;
+function profileSwitch(){return '<div class="profile-switch"><span>Voortgang van</span>'+settingsOptions(PROFILE_IDS.map(id=>[id,LABELS[id]]),activeProfile,'profile','Voortgangsprofiel')+'</div>'}
+function cloudChanged(){
+ const next=profileStore.view(activeProfile),changed=!equal(progress(state),progress(next));state=next;
+ const info=cloud?.info(),label=document.querySelector('#sync-status'),header=document.querySelector('.mode-indicator');
+ if(label&&info)label.textContent=info.message;
+ if(header)header.textContent=LABELS[activeProfile]+' · '+(info?.member&&(activeProfile==='together'||activeProfile===info.member)?'cloud':'lokaal');
+ const page=location.hash.slice(1).split('/')[0]||'home';
+ if(changed&&['home','progress','learn','lesson'].includes(page))render();
+ if(info&&page==='settings'&&!pendingDataAction&&!document.querySelector('#sync-email:focus, #sync-password:focus')&&document.querySelector('#sync-controls')){
+   const el=document.querySelector('#sync-controls');el.innerHTML=cloudControls();
+ }
 }
-let state=readState();
 const themes=[['system','Systeem'],['light','Licht'],['dark','Donker']];
 const textSizes=[['normal','Standaard'],['large','Groter']];
 const durations=[10,15,20,30,45];
@@ -29,7 +36,7 @@ const main=document.querySelector('#main');
 const toast=document.querySelector('#toast');
 let toastTimer;
 function notify(msg){toast.textContent=msg;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,3200);}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{storageAvailable=false;notify('Lokale opslag niet beschikbaar. Wijzigingen blijven alleen in deze sessie.');}}
+function save(){try{profileStore.write(activeProfile,state);cloud?.queue();}catch{storageAvailable=false;notify('Lokale opslag niet beschikbaar. Wijzigingen blijven alleen in deze sessie.');}}
 const e=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const byCode=code=>lessons.find(x=>x.code===code);
 const phaseFor=l=>phases.find(x=>x.id===l.phase);
@@ -89,7 +96,7 @@ function dashboardGauge(track,group,part){
 function renderHome(){
  const orientation=lessons.filter(l=>l.phase===0), orientationDone=orientation.filter(l=>get(l).quiz===true&&l.mastery.every((_,i)=>get(l).checks?.[i]===true)).length;
  main.innerHTML=`<div class="dance-dashboard">
- <div class="dash-heading"><h1>Dashboard</h1></div>
+ <div class="dash-heading"><h1>Dashboard</h1></div>${profileSwitch()}
  <div class="dash-tracks">${dashboardTracks.map(t=>{const group=lessons.filter(l=>t.phases.includes(l.phase));return `<section class="card dash-track" aria-labelledby="dash-${t.id}"><h2 id="dash-${t.id}">${e(t.name)}</h2><div class="dash-pair">${dashboardGauge(t,group,'theory')}${dashboardGauge(t,group,'practice')}</div></section>`}).join('')}</div>
  <div class="dash-footer"><a href="#learn/0">Oriëntatie · ${orientationDone}/${orientation.length} afgerond</a></div>
  <details class="dash-explanation"><summary>Hoe wordt voortgang berekend?</summary><p>Theorie: correct beantwoorde quizzen. Praktijk: afgevinkte beheerscriteria. Verder verwijst naar de laatst geopende, nog niet afgeronde les in dit onderdeel, of de eerste open les als er nog geen positie bekend is.</p></details>
@@ -246,7 +253,7 @@ function startBeat(){stopBeat();beat=0;beatInterval=setInterval(()=>{beat=(beat+
 function renderProgress(){
  const statuses=validStatuses.map(x=>({status:x,n:lessons.filter(l=>get(l).status===x).length}));
  const fav=lessons.filter(l=>get(l).favorite), learned=lessons.filter(l=>get(l).status==='mastered');
- main.innerHTML=header('Jullie voortgang','Lokaal in deze ontwikkelversie.')+`<div class="grid grid-3">${statuses.map(x=>`<section class="card"><div class="stat">${x.n}</div><h3>${statusText[x.status]}</h3></section>`).join('')}</div>`+card('Voortgang per dansspoor',phases.map(p=>{const group=lessons.filter(l=>l.phase===p.id), n=group.filter(l=>get(l).status==='mastered').length;return `<div class="progress-row"><div class="split"><strong>${e(p.name)}</strong><span>${n}/${group.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${100*n/group.length}%"></div></div></div>`;}).join(''))+card('Favorieten & repertoire',fav.length||learned.length?[...new Set([...learned,...fav])].map(lessonRow).join(''):'<p class="empty">Markeer een les als favoriet of beheerst om je repertoire op te bouwen.</p>')+card('Oefendagboek',state.sessions.length?state.sessions.map(s=>`<div class="lesson-row"><span><strong>${e(new Date(s.date).toLocaleDateString('nl-NL'))}</strong><small>${e(s.titles.join(' · '))}</small></span><span>${s.minutes} min gepland</span></div>`).join(''):'<p class="empty">Nog geen afgeronde sessies.</p>');
+ main.innerHTML=header('Voortgang · '+LABELS[activeProfile])+profileSwitch()+`<div class="grid grid-3">${statuses.map(x=>`<section class="card"><div class="stat">${x.n}</div><h3>${statusText[x.status]}</h3></section>`).join('')}</div>`+card('Voortgang per dansspoor',phases.map(p=>{const group=lessons.filter(l=>l.phase===p.id), n=group.filter(l=>get(l).status==='mastered').length;return `<div class="progress-row"><div class="split"><strong>${e(p.name)}</strong><span>${n}/${group.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${100*n/group.length}%"></div></div></div>`;}).join(''))+card('Favorieten & repertoire',fav.length||learned.length?[...new Set([...learned,...fav])].map(lessonRow).join(''):'<p class="empty">Markeer een les als favoriet of beheerst om je repertoire op te bouwen.</p>')+card('Oefendagboek',state.sessions.length?state.sessions.map(s=>`<div class="lesson-row"><span><strong>${e(new Date(s.date).toLocaleDateString('nl-NL'))}</strong><small>${e(s.titles.join(' · '))}</small></span><span>${s.minutes} min gepland</span></div>`).join(''):'<p class="empty">Nog geen afgeronde sessies.</p>');
 }
 let pendingDataAction=null;
 const settingsOptions=(items,value,action,label)=>`<div class="settings-options" role="group" aria-label="${e(label)}">${items.map(([id,text])=>`<button type="button" class="button ghost" data-action="${action}" data-value="${e(id)}" aria-pressed="${id===value}">${e(text)}</button>`).join('')}</div>`;
@@ -285,23 +292,29 @@ function parseProgressBackup(raw){
 }
 function commitProgress(progress){
  const next={...state,...progress};
- try{localStorage.setItem(KEY,JSON.stringify(next));}
+ try{profileStore.write(activeProfile,next);cloud?.queue();}
  catch{storageAvailable=false;notify('Kon de voortgang niet opslaan. Er is niets gewijzigd.');return false;}
  storageAvailable=true;state=next;stopTimer();stopBeat();session=null;selectedLesson=null;selectedQuiz=null;quizFeedback='';selectedTab='overview';visualStep=0;return true;
 }
 function confirmDataHtml(){
  if(!pendingDataAction)return '';
  const reset=pendingDataAction.kind==='reset',word=reset?'RESET':'HERSTEL';
- const detail=reset?'Alle lesresultaten, notities, favorieten, oefenpunten, hervatposities en het oefendagboek van deze preview worden verwijderd. Thema en oefenvoorkeuren blijven bewaard. Exporteer eerst een back-up als je later wilt kunnen herstellen.':`Deze back-up bevat gegevens van ${Object.keys(pendingDataAction.progress.lesson).length} lessen en ${pendingDataAction.progress.sessions.length} oefensessies. Jullie huidige lokale voortgang wordt vervangen; instellingen blijven behouden.`;
- return `<section class="settings-confirm" aria-labelledby="confirm-title"><h3 id="confirm-title">${reset?'Voortgang definitief resetten?':'Voortgang vervangen?'}</h3><p>${e(detail)}</p><label for="confirm-progress-word">Typ <strong>${word}</strong> om te bevestigen.</label><input id="confirm-progress-word" type="text" autocomplete="off" spellcheck="false"><div class="settings-actions">${button('Annuleren','cancel-data','ghost')}${button(reset?'Definitief resetten':'Back-up herstellen','confirm-data','danger','disabled')}</div></section>`;
+ const detail=reset?'Alle lesresultaten, notities, favorieten, oefenpunten, hervatposities en het oefendagboek van het geselecteerde profiel worden verwijderd. Als sync aanstaat, wordt ook de cloudvoortgang van dit profiel gereset. Thema en oefenvoorkeuren blijven bewaard. Exporteer eerst een back-up als je later wilt kunnen herstellen.':`Deze back-up bevat gegevens van ${Object.keys(pendingDataAction.progress.lesson).length} lessen en ${pendingDataAction.progress.sessions.length} oefensessies. De voortgang van het geselecteerde profiel wordt vervangen; instellingen blijven behouden.`;
+ return `<section class="settings-confirm" aria-labelledby="confirm-title"><h3 id="confirm-title">${reset?'Voortgang definitief resetten?':'Voortgang vervangen?'}</h3><p>${e(detail)}</p><label for="confirm-progress-word">Typ <strong>${word}</strong> om profiel ${e(LABELS[activeProfile])} te bevestigen.</label><input id="confirm-progress-word" type="text" autocomplete="off" spellcheck="false"><div class="settings-actions">${button('Annuleren','cancel-data','ghost')}${button(reset?'Definitief resetten':'Back-up herstellen','confirm-data','danger','disabled')}</div></section>`;
+}
+function cloudControls(){
+ const info=cloud?.info()||{message:'Lokaal oefenen is mogelijk.',conflicts:[]};
+ return `<p id="sync-status" role="status">${e(info.message)}</p>${info.signedIn?`<p>${info.member?'Aangemeld als '+e(LABELS[info.member])+'. Sync omvat Samen en je eigen profiel. Het andere persoonlijke profiel blijft op dit apparaat lokaal.':'Account wordt gecontroleerd.'}</p><div class="settings-actions">${button('Nu synchroniseren','sync-now')}${button('Uitloggen','sync-logout','ghost')}</div>`:`<div class="field"><label for="sync-email">Bestaand e-mailadres</label><input id="sync-email" type="email" autocomplete="username"></div><div class="field"><label for="sync-password">Wachtwoord</label><input id="sync-password" type="password" autocomplete="current-password"></div>${button('Inloggen en synchroniseren','sync-login','primary')}`}
+ ${info.conflicts.map(id=>`<section class="settings-confirm"><h3>${e(LABELS[id])}: twee verschillende versies</h3><p>Er zijn wijzigingen op beide apparaten. Kies bewust welke versie actief wordt. Beide versies worden eerst in het lokale archief bewaard; exporteer dit via Instellingen.</p><div class="settings-actions">${button('Gebruik dit apparaat','sync-resolve-local','secondary','data-value="'+id+'"')}${button('Gebruik cloud','sync-resolve-cloud','secondary','data-value="'+id+'"')}</div></section>`).join('')}`;
 }
 function renderSettings(){
  const theme=themes.some(([id])=>id===state.theme)?state.theme:'system',size=state.textSize==='large'?'large':'normal';
  main.innerHTML=`<div class="settings-page"><h1>Instellingen</h1>
+ ${card('Profiel & synchronisatie',profileSwitch()+'<div id="sync-controls">'+cloudControls()+'</div>')}
  ${card('Weergave',`<div class="settings-option"><h3>Thema</h3>${settingsOptions(themes,theme,'set-theme','Thema')}</div><div class="settings-option"><h3>Tekstgrootte</h3>${settingsOptions(textSizes,size,'set-text-size','Tekstgrootte')}</div>`)}
  ${card('Oefenvoorkeuren',`<div class="settings-option"><h3>Perspectief</h3>${roleSwitch()}</div><div class="settings-field-grid"><div class="field"><label for="setting-duration">Standaard oefenduur</label><select id="setting-duration">${durations.map(n=>`<option value="${n}" ${state.duration===n?'selected':''}>${n} minuten</option>`).join('')}</select></div><div class="field"><label for="setting-style">Voorkeursdansspoor</label><select id="setting-style"><option value="all" ${state.style==='all'?'selected':''}>Automatisch kiezen</option>${phases.map(p=>`<option value="${p.id}" ${String(state.style)===String(p.id)?'selected':''}>${e(p.name)}</option>`).join('')}</select></div></div><div class="settings-option"><div class="split"><label for="setting-bpm">Standaard metronoomtempo</label><strong><span id="setting-bpm-value">${bpm}</span> BPM</strong></div><input id="setting-bpm" type="range" min="50" max="140" step="1" value="${bpm}"></div>`)}
- ${card('Back-up en gegevens',`<p>Jullie voortgang staat lokaal op dit apparaat. Er is nog geen cloudsync; de oorspronkelijke app en database worden niet gewijzigd.</p><div class="settings-actions">${button('Exporteer voortgang','export','secondary')}<label class="button ghost backup-file-label" for="backup-file">Importeer back-up</label><input id="backup-file" class="visually-hidden" type="file" accept=".json,application/json"></div><p class="muted">${storageAvailable?'Lokale opslag is beschikbaar.':'Lokale opslag kon niet worden gelezen of geschreven.'}</p>${pendingDataAction?.kind==='restore'?confirmDataHtml():''}`)}
- ${card('Opnieuw beginnen',`<p>Verwijder jullie voortgang en begin de cursus opnieuw. Instellingen blijven behouden.</p>${button('Reset voortgang','request-reset','danger')}${pendingDataAction?.kind==='reset'?confirmDataHtml():''}`)}
+ ${card('Back-up en gegevens',`<p>De voortgang wordt direct lokaal opgeslagen. Na inloggen synchroniseer je Samen en je eigen profiel. Een profiel uit een volledig archief herstel je door eerst dat profiel te kiezen. De oorspronkelijke app blijft ongewijzigd.</p><div class="settings-actions">${button('Exporteer dit profiel','export','secondary')}${button('Exporteer alle profielen (archief)','export-all','ghost')}<label class="button ghost backup-file-label" for="backup-file">Importeer back-up</label><input id="backup-file" class="visually-hidden" type="file" accept=".json,application/json"></div><p class="muted">${storageAvailable?'Lokale opslag is beschikbaar.':'Lokale opslag kon niet worden gelezen of geschreven.'}</p>${pendingDataAction?.kind==='restore'?confirmDataHtml():''}`)}
+ ${card('Opnieuw beginnen',`<p>Verwijder de voortgang van ${e(LABELS[activeProfile])} en begin opnieuw. Andere profielen en instellingen blijven behouden.</p>${button('Reset voortgang','request-reset','danger')}${pendingDataAction?.kind==='reset'?confirmDataHtml():''}`)}
  </div>`;
 }
 function render(){
@@ -313,10 +326,24 @@ function render(){
  if(page==='home')renderHome();else if(page==='learn')renderLearn(param||'all');else if(page==='lesson')renderLesson(byCode(param),tab);else if(page==='practice')renderPractice();else if(page==='session')renderSession();else if(page==='metronome')renderMetronome();else if(page==='theory')renderTheory();else if(page==='progress')renderProgress();else if(page==='settings')renderSettings();else renderHome();
 }
 function rerenderLesson(){if(selectedLesson)renderLesson(byCode(selectedLesson));}
-document.addEventListener('click',ev=>{
+document.addEventListener('click',async ev=>{
  const btn=ev.target.closest('[data-action]');if(!btn)return;
  const action=btn.dataset.action,v=btn.dataset.value,l=byCode(selectedLesson);
  if(action==='settings'){go('settings');return;}
+ if(action==='profile'&&PROFILE_IDS.includes(v)){
+  if(v===activeProfile)return;
+  try{profileStore.switch(v);activeProfile=v;state=profileStore.view(v);pendingDataAction=null;stopTimer();stopBeat();session=null;selectedLesson=null;selectedQuiz=null;quizFeedback='';selectedTab='overview';render();cloudChanged()}catch{notify('Kon profiel niet opslaan.')}return;
+ }
+ if(action==='sync-login'){
+  const email=document.querySelector('#sync-email')?.value.trim(),input=document.querySelector('#sync-password'),password=input?.value;
+  if(!email||!password){notify('Vul je e-mailadres en wachtwoord in.');return}
+  btn.disabled=true;try{await cloud.login(email,password);input.value='';notify('Aangemeld. Synchronisatie wordt gestart.')}catch(err){notify(err.message);btn.disabled=false}return;
+ }
+ if(action==='sync-now'){cloud?.sync();return;}
+ if(action==='sync-logout'){try{await cloud?.logout();renderSettings()}catch{notify('Uitloggen mislukt.')}return;}
+ if(action==='sync-resolve-local'||action==='sync-resolve-cloud'){try{cloud?.resolve(v,action.endsWith('local')?'local':'cloud');state=profileStore.view(activeProfile);renderSettings()}catch{notify('Kon de versies niet veilig bewaren.')}return;}
+ if(action==='export-all'){downloadBackup(profileStore.backup(),'onze-dansreis-v2-alle-profielen.json');return;}
+
  if(action==='role'){state.role=v;save();render();return;}
  if(action==='set-theme'&&themes.some(([id])=>id===v)){state.theme=v;save();applyAppearance();renderSettings();document.querySelector('[data-action="set-theme"][data-value="'+v+'"]')?.focus();return;}
  if(action==='set-text-size'&&textSizes.some(([id])=>id===v)){state.textSize=v;save();applyAppearance();renderSettings();document.querySelector('[data-action="set-text-size"][data-value="'+v+'"]')?.focus();return;}
@@ -342,16 +369,17 @@ document.addEventListener('click',ev=>{
  if(action==='next-step'){nextStep();return;}
  if(action==='stop-session'){stopTimer();session=null;go('practice');return;}
  if(action==='toggle-beat'){if(beatInterval!==null)stopBeat();else startBeat();renderMetronome();return;}
- if(action==='export'){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='onze-dansreis-v2-voortgang.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ if(action==='export'){downloadBackup(state,'onze-dansreis-v2-'+activeProfile+'.json');return;}
 });
+function downloadBackup(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 document.addEventListener('change',async ev=>{
  const el=ev.target,l=byCode(selectedLesson);
  if(el.id==='setting-duration'){const n=Number(el.value);if(durations.includes(n)){state.duration=n;save();}return;}
  if(el.id==='setting-style'){if(el.value==='all'||phases.some(p=>String(p.id)===el.value)){state.style=el.value;save();}return;}
  if(el.id==='setting-bpm'||el.id==='bpm'){const n=Number(el.value);if(Number.isInteger(n)&&n>=50&&n<=140){bpm=n;state.bpm=n;save();}return;}
  if(el.id==='backup-file'){
-  const file=el.files?.[0];if(!file)return;
-  try{if(file.size>5*1024*1024)throw Error('Back-up is groter dan 5 MB.');const progress=parseProgressBackup(JSON.parse(await file.text()));if(location.hash!=='#settings')return;pendingDataAction={kind:'restore',progress};renderSettings();document.querySelector('#confirm-progress-word')?.focus();}
+  const file=el.files?.[0],targetProfile=activeProfile;if(!file)return;
+  try{if(file.size>5*1024*1024)throw Error('Back-up is groter dan 5 MB.');const raw=JSON.parse(await file.text());const progress=parseProgressBackup(raw?.profiles?raw.profiles[targetProfile]:raw);if(location.hash!=='#settings'||activeProfile!==targetProfile)return;pendingDataAction={kind:'restore',progress};renderSettings();document.querySelector('#confirm-progress-word')?.focus();}
   catch(err){if(location.hash!=='#settings')return;pendingDataAction=null;renderSettings();notify('Back-up niet geladen: '+(err instanceof SyntaxError?'ongeldig JSON-bestand.':err.message));}return;
  }
  if(el.matches('[data-check]')&&l){const s=get(l);state.lesson[l.code]={...s,checks:{...s.checks,[el.dataset.check]:el.checked},status:!el.checked&&s.status==='mastered'?'practicing':s.status};save();if(!el.checked&&s.status==='mastered'){rerenderLesson();notify('Les teruggezet op Oefenen omdat een beheerscriterium niet meer is afgevinkt.');}return;}
@@ -368,3 +396,5 @@ document.addEventListener('input',ev=>{
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
 render();
+cloud=connect(profileStore,parseProgressBackup,cloudChanged);cloudChanged();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
